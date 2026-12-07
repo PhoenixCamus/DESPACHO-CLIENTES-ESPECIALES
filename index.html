@@ -1,0 +1,4359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DESPACHO CLIENTES ESPECIALES — Sistema Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      --excel-green: #1d6f42;
+      --excel-green-dark: #14532d;
+      --excel-ribbon: #f3f4f6;
+      --excel-border: #cbd5e1;
+      --form-blue: #c6d9f1;
+      --form-blue-dark: #95b3d7;
+      --form-yellow: #ffff00;
+      --form-bg: #eef4fb;
+      --text: #0f172a;
+      --muted: #475569;
+      --tbl-font-size: 13px;
+      --tbl-cell-pad: 6px;
+      --tbl-header-bg: #ffff00;
+      --tbl-header-color: #000000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    body { display: flex; flex-direction: column; }
+
+    /* Pantalla de carga */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      z-index: 9999;
+      color: #fff;
+      transition: opacity 0.2s ease;
+    }
+    .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 50px; height: 50px;
+      border: 5px solid rgba(255,255,255,0.2);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-title { font-size: 1.02rem; font-weight: 700; }
+    .loading-sub { font-size: 0.84rem; color: #cbd5e1; }
+
+    /* Encabezado superior fijo */
+    .top-fixed-area {
+      flex-shrink: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .author-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      padding: 5px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .author-bar strong { color: #38bdf8; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(134, 239, 172, 0.4);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+
+    .excel-ribbon {
+      background: var(--excel-green);
+      color: #fff;
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .excel-ribbon h1 { font-size: 1rem; font-weight: 700; letter-spacing: 0.3px; }
+
+    .ribbon-tools {
+      background: var(--excel-ribbon);
+      border-bottom: 1px solid var(--excel-border);
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tool-sep { width: 1px; height: 22px; background: #cbd5e1; margin: 0 2px; }
+
+    .tool-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+    }
+    .tool-group label { font-weight: 700; color: var(--muted); }
+    .tool-group select, .tool-group input[type="color"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 0.76rem;
+      height: 24px;
+    }
+
+    .btn {
+      border: 1px solid #94a3b8;
+      background: #fff;
+      color: #0f172a;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #475569; }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+    .btn-primary { background: var(--excel-green); color: #fff; border-color: var(--excel-green-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--excel-green-dark); }
+    .btn-blue { background: #1d4ed8; color: #fff; border-color: #1e40af; }
+    .btn-blue:hover:not(:disabled) { background: #1e40af; }
+    .btn-success { background: #15803d; color: #fff; border-color: #166534; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-mini { padding: 3px 7px; font-size: 0.75rem; }
+    .btn-mini.active-fmt { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #991b1b; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-warn-edit { background: #f59e0b; color: #fff; border-color: #b45309; }
+    .btn-warn-edit:hover:not(:disabled) { background: #d97706; }
+
+    .status-banner {
+      display: none;
+      padding: 5px 16px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.ok { background: #dcfce7; border-color: #86efac; color: #14532d; }
+    .status-banner.warn { background: #fef9c3; border-color: #facc15; color: #713f12; }
+
+
+    .backup-banner {
+      display: none;
+      background: #7c2d12;
+      color: #fef08a;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #f59e0b;
+    }
+    .backup-banner.show { display: flex; }
+    .btn-backup { background: #0f766e; color: #fff; border-color: #115e59; }
+    .btn-backup:hover:not(:disabled) { background: #115e59; }
+    .btn-restore { background: #f59e0b; color: #0f172a; border-color: #b45309; font-weight: 700; }
+    .btn-restore:hover:not(:disabled) { background: #fbbf24; }
+    .backup-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .backup-list-item:hover { background: #eff6ff; }
+
+
+    .anexo-header-bar {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--excel-border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      margin-bottom: 7px;
+    }
+    .anexo-mod-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    table.anexo-raw-table {
+      width: 0;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--tbl-font-size);
+    }
+    table.anexo-raw-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-align: center;
+      border-right: 1px solid #94a3b8;
+      border-bottom: 2px solid #475569;
+      padding: 4px 10px 4px 6px;
+      user-select: none;
+    }
+    table.anexo-raw-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: var(--tbl-cell-pad) 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+    table.anexo-raw-table.wrap-text td {
+      white-space: normal;
+      word-break: break-word;
+    }
+    @keyframes rowFlash {
+      0% { outline: 3px solid #1d4ed8; background-color: #fde047 !important; }
+      70% { outline: 3px solid #1d4ed8; background-color: #fef08a !important; }
+      100% { outline: none; }
+    }
+    tr.anexo-row-flash td {
+      animation: rowFlash 2.2s ease-out;
+    }
+
+    table.excel-table td,
+    table.anexo-raw-table td {
+      cursor: cell;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    table.anexo-raw-table td.editing-cell,
+    table.anexo-raw-table td.editing-cell input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    table.anexo-raw-table td.cell-selected {
+      outline: 2px solid #1d4ed8;
+      outline-offset: -2px;
+      position: relative;
+      z-index: 6;
+    }
+    table.excel-table td.cell-range-selected,
+    table.anexo-raw-table td.cell-range-selected {
+      background-color: rgba(59, 130, 246, 0.18) !important;
+      outline: 1.5px solid #2563eb;
+      outline-offset: -1px;
+    }
+    table.anexo-raw-table td.editing-cell {
+      padding: 0 !important;
+      overflow: visible !important;
+      position: relative !important;
+      z-index: 35 !important;
+    }
+    .anexo-inline-input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      min-width: 280px;
+      height: 100%;
+      min-height: 28px;
+      border: 2px solid #1d4ed8;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 3px 8px;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+      z-index: 40;
+    }
+    .center-across-span {
+      display: inline-block;
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      position: relative;
+      z-index: 5;
+    }
+
+    table.excel-table td.cell-copied-flash,
+    table.anexo-raw-table td.cell-copied-flash {
+      outline: 2px dashed #16a34a !important;
+      outline-offset: -2px;
+    }
+
+    .btn-painter-active {
+      background: #fef08a !important;
+      border-color: #ca8a04 !important;
+      color: #713f12 !important;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.45);
+    }
+    body.format-painter-mode table.excel-table td,
+    body.format-painter-mode table.anexo-raw-table td {
+      cursor: copy !important;
+    }
+    .anexo-global-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 440px;
+    }
+    .anexo-quick-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 320px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px solid #1d4ed8;
+      border-radius: 7px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      z-index: 110;
+      display: none;
+    }
+    .anexo-quick-dropdown.open { display: block; }
+    .anexo-quick-item {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .anexo-quick-item:hover {
+      background: #eff6ff;
+    }
+    .anexo-quick-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .anexo-edit-hint {
+      font-size: 0.72rem;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .anexo-search-card { cursor: pointer; }
+
+    table.anexo-raw-table tr:hover td {
+      filter: brightness(0.96);
+    }
+    .anexo-search-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .anexo-search-card:hover {
+      border-color: #1d4ed8;
+      background: #f8fafc;
+    }
+    .anexo-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .anexo-sheet-pill {
+      background: #1d6f42;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .anexo-fields-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.8rem;
+    }
+    .anexo-field-item strong { color: #334155; }
+    .anexo-highlight-ruc {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    /* Área central */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px 44px;
+      overflow: hidden;
+    }
+
+    .sheet-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sheet-panel.active { display: flex; }
+
+    .filter-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--excel-border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      margin-bottom: 7px;
+    }
+    .filter-bar input, .filter-bar select {
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.79rem;
+    }
+
+    /* Tabla estilo Excel con anchos redimensionables */
+    .excel-grid-wrap {
+      flex: 1;
+      min-height: 0;
+      background: #fff;
+      border: 2px solid #334155;
+      overflow: auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    table.excel-table {
+      width: 0;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--tbl-font-size);
+    }
+    table.excel-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--tbl-header-bg);
+      color: var(--tbl-header-color);
+      font-weight: 700;
+      border-right: 1px solid #475569;
+      border-bottom: 2px solid #334155;
+      padding: 8px 14px 8px 8px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+      cursor: pointer;
+    }
+    table.excel-table thead th:hover { filter: brightness(0.95); }
+
+    /* Tirador de ancho de columna */
+    .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 7px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 20;
+    }
+    .col-resizer:hover, .col-resizer.resizing {
+      background: rgba(29, 78, 216, 0.45);
+    }
+
+    table.excel-table td {
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: var(--tbl-cell-pad) 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+      cursor: cell;
+    }
+
+    /* Comportamiento tipo Excel: texto largo fluye sobre celdas vacías a la derecha */
+    table.excel-table:not(.wrap-text) td.cell-has-text,
+    table.anexo-raw-table:not(.wrap-text) td.cell-has-text {
+      position: relative;
+      z-index: 4;
+      background-color: #ffffff;
+    }
+    table.excel-table.zebra:not(.wrap-text) tbody tr:nth-child(even) td.cell-has-text {
+      background-color: #f8fafc;
+    }
+    table.excel-table:not(.wrap-text) td.col-a.cell-has-text {
+      background-color: #f1f5f9;
+    }
+    table.excel-table:not(.wrap-text) td.col-m.cell-has-text {
+      background-color: #fefce8;
+    }
+    table.excel-table:not(.wrap-text) td.can-overflow,
+    table.anexo-raw-table:not(.wrap-text) td.can-overflow {
+      overflow: visible !important;
+      z-index: 3;
+    }
+    table.excel-table:not(.wrap-text) td.cell-empty,
+    table.anexo-raw-table:not(.wrap-text) td.cell-empty {
+      position: relative;
+      z-index: 1;
+    }
+
+    table.excel-table.wrap-text td {
+      white-space: normal;
+      word-break: break-word;
+    }
+    table.excel-table.zebra tbody tr:nth-child(even) td { background: #f8fafc; }
+    table.excel-table tbody tr:hover td { filter: brightness(0.97); }
+    table.excel-table td.col-a {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    table.excel-table td.col-m {
+      background: #fefce8;
+      font-weight: 600;
+    }
+    table.excel-table td.cell-selected {
+      outline: 2px solid #1d4ed8;
+      outline-offset: -2px;
+      position: relative;
+      z-index: 2;
+    }
+
+
+    .pagination-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--excel-border);
+      border-top: none;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pagination-bar select {
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 0.76rem;
+    }
+
+    /* Calendario 4x3 compacto (12 meses visibles en pantalla) + selector de meses */
+    .calendar-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    .calendar-toolbar {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      background: #fff;
+      padding: 6px 12px;
+      border: 1px solid var(--excel-border);
+      border-radius: 8px;
+    }
+    .month-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .month-pill {
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .month-pill:hover { border-color: #1d4ed8; color: #1d4ed8; }
+    .month-pill.selected {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1e40af;
+    }
+    .calendar-3x4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(210px, 1fr));
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+    .calendar-3x4.focused-months {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1050px) { .calendar-3x4 { grid-template-columns: repeat(3, minmax(200px, 1fr)); } }
+    @media (max-width: 720px) { .calendar-3x4 { grid-template-columns: repeat(2, minmax(180px, 1fr)); } }
+    .cal-month-box { background: #fff; border: 1.5px solid #0f172a; }
+    .cal-month-header {
+      padding: 3px 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-month-header.current { background: #ffcccc; color: #ff0000; }
+    .cal-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.71rem; text-align: center; }
+    .cal-table th { background: #f8fafc; border: 1px solid #cbd5e1; padding: 2px 1px; font-weight: 700; font-size: 0.64rem; }
+    .cal-table td { border: 1px solid #e2e8f0; padding: 2px 1px; height: 20px; cursor: pointer; }
+    .calendar-3x4.focused-months .cal-table { font-size: 0.82rem; }
+    .calendar-3x4.focused-months .cal-table td { height: 28px; padding: 4px 2px; }
+    .cal-table td.has-date { background: #ffff00; font-weight: 700; color: #000; border-color: #ca8a04; }
+    .cal-table td.has-date:hover { background: #fde047; outline: 2px solid #1d4ed8; }
+
+    /* Barra inferior estilo Excel con pestañas + contador de registros + Guardar orden */
+    .excel-tabs-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #d1d5db;
+      border-top: 1px solid #9ca3af;
+      padding: 4px 12px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 60;
+      height: 38px;
+    }
+    .tabs-list { display: flex; gap: 4px; overflow-x: auto; align-items: flex-end; }
+    .sheet-tab {
+      background: #e5e7eb;
+      border: 1px solid #9ca3af;
+      border-bottom: none;
+      padding: 6px 13px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: grab;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sheet-tab:active { cursor: grabbing; }
+    .sheet-tab.dragging { opacity: 0.45; }
+    .sheet-tab.drag-over { border-left: 3px solid #1d4ed8; }
+    .sheet-tab.active {
+      background: #fff;
+      color: var(--excel-green);
+      border-top: 3px solid var(--excel-green);
+    }
+    .tabs-right-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .record-counter-pill {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tab-config-btn {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 5px;
+      border: 1px solid #64748b;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-config-btn:hover { background: #eff6ff; border-color: #1d4ed8; color: #1d4ed8; }
+
+    /* MODAL FORMULARIO USERFORM */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .userform-window {
+      width: 100%;
+      max-width: 650px;
+      background: var(--form-bg);
+      border: 2px solid #475569;
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+      overflow: visible;
+    }
+    .userform-titlebar {
+      background: #ffffff;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      border-radius: 6px 6px 0 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .userform-close {
+      border: none; background: transparent; font-size: 1.15rem; cursor: pointer; padding: 0 6px; color: #334155;
+    }
+    .userform-close:hover { color: #dc2626; }
+
+    .uf-body { padding: 8px; background: #dbeafe; border-radius: 0 0 6px 6px; }
+    .uf-top-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 145px;
+      gap: 4px;
+      align-items: stretch;
+      margin-bottom: 5px;
+    }
+    .uf-label {
+      background: var(--form-blue);
+      border: 1px solid var(--form-blue-dark);
+      padding: 6px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      color: #0f172a;
+    }
+    .uf-input, .uf-select {
+      width: 100%;
+      border: 1px solid #64748b;
+      background: #fff;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .uf-select:disabled {
+      background: #e2e8f0;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 5px 4px;
+      letter-spacing: -0.2px;
+      cursor: not-allowed;
+    }
+    .uf-input.right { text-align: right; font-weight: 700; }
+
+    .uf-yellow-bar {
+      background: var(--form-yellow);
+      border: 1px solid #ca8a04;
+      padding: 5px 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #000;
+      margin: 5px 0;
+    }
+    .uf-yellow-thin {
+      height: 14px;
+      background: var(--form-yellow);
+      border: 1px solid #ca8a04;
+      margin: 6px 0;
+    }
+    .uf-grid-2 {
+      display: grid;
+      grid-template-columns: 115px 1fr 115px 1fr;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .uf-grid-full {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .uf-label-check {
+      background: var(--form-blue);
+      border: 1px solid var(--form-blue-dark);
+      padding: 4px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .searchable-wrap { position: relative; width: 100%; }
+    .searchable-list {
+      position: absolute;
+      top: 100%; left: 0; right: 0;
+      max-height: 190px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #1d4ed8;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      z-index: 200;
+      display: none;
+    }
+    .searchable-list.open { display: block; }
+    .searchable-item { padding: 6px 9px; font-size: 0.82rem; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .searchable-item:hover { background: #dbeafe; font-weight: 600; }
+    .searchable-item.add-new { background: #fef9c3; font-weight: 700; color: #854d0e; }
+
+    .ate-num-row {
+      display: none;
+      grid-template-columns: 115px 1fr;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .ate-num-row.visible { display: grid; }
+    .ate-num-label {
+      background: #fef08a;
+      border: 1px solid #ca8a04;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      color: #713f12;
+    }
+
+    /* Botones inferiores: Limpiar (izquierda), Navegación (centro), Guardar (derecha) */
+    .uf-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      background: #f8fafc;
+      padding: 7px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+    }
+    .uf-nav-center { display: flex; gap: 5px; justify-content: center; }
+    .uf-icon-btn {
+      border: 1px solid #64748b;
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      border-radius: 6px;
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 72px;
+    }
+    .uf-icon-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+    .uf-icon-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .uf-icon-btn.save { background: linear-gradient(180deg, #dbeafe, #93c5fd); border-color: #1d4ed8; min-width: 92px; }
+    .uf-icon-btn.nav { background: linear-gradient(180deg, #ecfeff, #a5f3fc); border-color: #0891b2; }
+    .uf-icon-btn.note { background: linear-gradient(180deg, #fef9c3, #fde047); border-color: #ca8a04; min-width: 92px; }
+
+    .card-box {
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--excel-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .inline-form .fg { display: flex; flex-direction: column; gap: 4px; }
+    .inline-form label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE CARGA -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-title" id="loadingTitle">Conectando con Google Sheets...</div>
+    <div class="loading-sub" id="loadingSub">Cargando Despacho-ESCE, Despacho-GC, bd_tipos y configuración</div>
+  </div>
+
+  <!-- ENCABEZADO ESTÁTICO SUPERIOR -->
+  <div class="top-fixed-area">
+    <div class="author-bar">
+      <span><strong>Desarrollado por el Ing. Alfredo Guillermo Mendoza Condezo</strong> — Sistema Web Despacho Clientes Especiales</span>
+      <span class="live-badge"><span class="live-dot"></span> Conectado en vivo a Google Apps Script</span>
+    </div>
+
+    <div class="excel-ribbon">
+      <h1>DESPACHO CLIENTES ESPECIALES — Entorno Web</h1>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-restore" id="btnOpenSearchAnexo" title="Buscar persona por nombre o apellido en Anexo 1, Anexo y ANEX - SEC para ver su RUC/Anexo">🔍 Buscar Anexo / RUC</button>
+        <button class="btn btn-backup" id="btnMakeBackup" title="Crea una copia completa en la carpeta Backup y deja en cero el año actual">🗄️ Hacer Backup del Año</button>
+        <button class="btn btn-blue" id="btnLoadBackup" title="Consulta un backup guardado sin afectar la información actual">📂 Cargar Backup</button>
+        <button class="btn btn-restore" id="btnRestoreLive" style="display:none;" title="Vuelve a cargar la información actual en vivo">🔄 Restaurar Info Actual</button>
+      </div>
+    </div>
+    <div id="backupBanner" class="backup-banner">
+      <span id="backupBannerText">⚠️ MODO CONSULTA DE BACKUP (Solo lectura — la información actual no se modifica)</span>
+      <button class="btn btn-restore btn-mini" id="btnRestoreLiveBanner">🔄 Volver a Información Actual</button>
+    </div>
+
+    <!-- CINTA DE HERRAMIENTAS PRINCIPAL -->
+    <div class="ribbon-tools">
+      <button class="btn btn-primary" id="btnAbrirForm">📋 Abrir Formulario</button>
+      <button class="btn btn-warn-edit" id="btnEditSelected" title="Editar el registro seleccionado">✏️ Editar</button>
+      <button class="btn btn-danger" id="btnDeleteSelected" title="Eliminar el registro seleccionado">🗑️ Eliminar</button>
+      <button class="btn btn-success" id="btnExportActiveXlsx">📥 Exportar (.xlsx)</button>
+      <button class="btn" id="btnClearAllFilters">🧹 Limpiar Filtros</button>
+
+      <div class="tool-sep"></div>
+
+      <!-- Navegación rápida de la tabla (independiente del formulario) -->
+      <button class="btn" id="btnScrollTop" title="Ir al primer registro de la hoja">⬆ Inicio</button>
+      <button class="btn" id="btnScrollBottom" title="Ir al último registro de la hoja">⬇ Final</button>
+      <button class="btn" id="btnAutoFitCols" title="Autoajustar el ancho de columnas al contenido">↔ Ajustar al contenido</button>
+      <button class="btn" id="btnFitScreenNoWrap" title="Ajusta las columnas a la pantalla en una sola línea (oculta texto sobrante sin agrandar filas)">&gt;-&lt; Ajustar a las columnas</button>
+
+      <div class="tool-sep"></div>
+
+      <!-- Estilo general de tabla -->
+      <div class="tool-group" title="Tamaño de letra">
+        <label for="cfgFontSize">Letra:</label>
+        <select id="cfgFontSize">
+          <option value="11px">11</option>
+          <option value="12px">12</option>
+          <option value="13px" selected>13</option>
+          <option value="14px">14</option>
+          <option value="16px">16</option>
+        </select>
+      </div>
+      <div class="tool-group" title="Espaciado de filas">
+        <label for="cfgDensity">Filas:</label>
+        <select id="cfgDensity">
+          <option value="3px">Compacto</option>
+          <option value="6px" selected>Normal</option>
+          <option value="10px">Amplio</option>
+        </select>
+      </div>
+      <div class="tool-group" title="Color cabecera">
+        <label for="cfgHeaderBg">Cabecera:</label>
+        <input type="color" id="cfgHeaderBg" value="#ffff00" />
+      </div>
+      <div class="tool-group">
+        <input type="checkbox" id="cfgZebra" checked />
+        <label for="cfgZebra" style="cursor:pointer;">Bandas</label>
+      </div>
+      <div class="tool-group">
+        <input type="checkbox" id="cfgWrap" />
+        <label for="cfgWrap" style="cursor:pointer;">Ajustar texto</label>
+      </div>
+      <button class="btn btn-blue" id="btnSaveVisualCfg" title="Guarda estilo general en la hoja configuracion">💾 Guardar Estilo</button>
+    </div>
+
+    <!-- SEGUNDA FILA DE CINTA: FORMATO DE CELDA / FILA / COLUMNA -->
+    <div class="ribbon-tools" style="background:#e9eef5; padding:4px 14px;">
+      <span id="selectionInfo" style="font-size:0.76rem; font-weight:700; color:#1e3a8a; min-width:170px;">
+        Selección: haz clic en una celda
+      </span>
+
+      <div class="tool-group">
+        <label for="fmtScope">Aplicar a:</label>
+        <select id="fmtScope">
+          <option value="cell">Celda</option>
+          <option value="row">Fila</option>
+          <option value="col">Columna</option>
+        </select>
+      </div>
+
+      <div class="tool-group">
+        <label for="fmtBg">Fondo:</label>
+        <input type="color" id="fmtBg" value="#fff59d" />
+      </div>
+
+      <div class="tool-group">
+        <label for="fmtText">Texto:</label>
+        <input type="color" id="fmtText" value="#0f172a" />
+      </div>
+
+      <button class="btn btn-mini" id="btnFmtBold" title="Negrita (N)"><b>N</b></button>
+      <button class="btn btn-mini" id="btnFmtItalic" title="Cursiva (K)"><i>K</i></button>
+      <button class="btn btn-mini" id="btnFmtUnderline" title="Subrayado (S)"><u>S</u></button>
+      <div class="tool-sep"></div>
+      <button class="btn btn-mini" id="btnAlignLeft" title="Alinear a la izquierda">⬅</button>
+      <button class="btn btn-mini" id="btnAlignCenter" title="Centrar texto">↔</button>
+      <button class="btn btn-mini" id="btnAlignRight" title="Alinear a la derecha">➡</button>
+      <button class="btn btn-mini" id="btnCenterAcross" title="Centrar texto en varias celdas seleccionadas sin combinar (usa Shift+Clic para elegir rango en la misma fila)">⇿ Centrar en selección</button>
+      <div class="tool-sep"></div>
+      <button class="btn btn-mini" id="btnFormatPainter" title="Copiar formato de la celda seleccionada y pegarlo con un clic en otra celda">🖌️ Copiar formato</button>
+      <button class="btn btn-primary btn-mini" id="btnApplyFmt">🎨 Aplicar y Guardar</button>
+      <button class="btn btn-mini" id="btnClearFmt">✖ Quitar formato</button>
+
+      <span id="activeFilterChip" style="font-size:0.76rem; font-weight:700; color:#1d4ed8; margin-left:auto;"></span>
+    </div>
+
+    <div id="globalStatus" class="status-banner"></div>
+  </div>
+
+  <!-- ÁREA DE TRABAJO -->
+  <main class="workspace">
+    <!-- HOJA 1: DESPACHO-ESCE -->
+    <section id="sheet-esce" class="sheet-panel active">
+      <div class="filter-bar">
+        <input type="text" id="searchEsce" placeholder="🔎 Buscar en Despacho-ESCE (registro, número, remitente, observación...)" style="min-width:260px; flex:1;" />
+        <select id="fEsceTipo"><option value="">Tipo: Todos</option></select>
+        <select id="fEsceSituacion"><option value="">Situación: Todas</option></select>
+        <select id="fEsceProc"><option value="">Procedencia: Todas</option></select>
+      </div>
+      <div class="excel-grid-wrap" id="wrapEsce">
+        <table class="excel-table zebra" id="tableEsce" data-sheet-name="Despacho-ESCE">
+          <colgroup id="colgroupEsce"></colgroup>
+          <thead>
+            <tr>
+              <th data-col="item">Item ⇅<span class="col-resizer"></span></th>
+              <th data-col="fRegistro">Fecha Reg. ⇅<span class="col-resizer"></span></th>
+              <th data-col="registro">Registro ⇅<span class="col-resizer"></span></th>
+              <th data-col="tipo">Tipo ⇅<span class="col-resizer"></span></th>
+              <th data-col="numero">Número ⇅<span class="col-resizer"></span></th>
+              <th data-col="remitente">Remitente ⇅<span class="col-resizer"></span></th>
+              <th data-col="proceso">Proceso ⇅<span class="col-resizer"></span></th>
+              <th data-col="situacion">Situación ⇅<span class="col-resizer"></span></th>
+              <th data-col="procedencia">Procedencia ⇅<span class="col-resizer"></span></th>
+              <th data-col="observacion">Observación ⇅<span class="col-resizer"></span></th>
+              <th data-col="atendidoPor">Atendido por ⇅<span class="col-resizer"></span></th>
+              <th data-col="fInicio">F. INICIO ⇅<span class="col-resizer"></span></th>
+              <th data-col="fFin">F. FINAL ⇅<span class="col-resizer"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEsce"></tbody>
+        </table>
+      </div>
+      <div class="pagination-bar" id="pagEsce">
+        <div class="pagination-controls">
+          <button class="btn btn-mini" onclick="changePage('Despacho-ESCE', 'first')">⏮</button>
+          <button class="btn btn-mini" onclick="changePage('Despacho-ESCE', 'prev')">◀ Anterior</button>
+          <span id="pagInfoEsce" style="font-weight:700; padding:0 6px;">Página 1 de 1</span>
+          <button class="btn btn-mini" onclick="changePage('Despacho-ESCE', 'next')">Siguiente ▶</button>
+          <button class="btn btn-mini" onclick="changePage('Despacho-ESCE', 'last')">⏭</button>
+        </div>
+        <div class="pagination-controls">
+          <label for="pageSizeEsce" style="font-weight:600; color:var(--muted);">Filas por página:</label>
+          <select id="pageSizeEsce" onchange="changePageSize('Despacho-ESCE', this.value)">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 2: DESPACHO-GC -->
+    <section id="sheet-gc" class="sheet-panel">
+      <div class="filter-bar">
+        <input type="text" id="searchGc" placeholder="🔎 Buscar en Despacho-GC..." style="min-width:260px; flex:1;" />
+        <select id="fGcTipo"><option value="">Tipo: Todos</option></select>
+        <select id="fGcSituacion"><option value="">Situación: Todas</option></select>
+        <select id="fGcProc"><option value="">Procedencia: Todas</option></select>
+      </div>
+      <div class="excel-grid-wrap" id="wrapGc">
+        <table class="excel-table zebra" id="tableGc" data-sheet-name="Despacho-GC">
+          <colgroup id="colgroupGc"></colgroup>
+          <thead>
+            <tr>
+              <th data-col="item">Item ⇅<span class="col-resizer"></span></th>
+              <th data-col="fRegistro">Fecha Reg. ⇅<span class="col-resizer"></span></th>
+              <th data-col="registro">Registro ⇅<span class="col-resizer"></span></th>
+              <th data-col="tipo">Tipo ⇅<span class="col-resizer"></span></th>
+              <th data-col="numero">Número ⇅<span class="col-resizer"></span></th>
+              <th data-col="remitente">Remitente ⇅<span class="col-resizer"></span></th>
+              <th data-col="proceso">Proceso ⇅<span class="col-resizer"></span></th>
+              <th data-col="situacion">Situación ⇅<span class="col-resizer"></span></th>
+              <th data-col="procedencia">Procedencia ⇅<span class="col-resizer"></span></th>
+              <th data-col="observacion">Observación ⇅<span class="col-resizer"></span></th>
+              <th data-col="atendidoPor">Atendido por ⇅<span class="col-resizer"></span></th>
+              <th data-col="fInicio">F. INICIO ⇅<span class="col-resizer"></span></th>
+              <th data-col="fFin">F. FINAL ⇅<span class="col-resizer"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyGc"></tbody>
+        </table>
+      </div>
+      <div class="pagination-bar" id="pagGc">
+        <div class="pagination-controls">
+          <button class="btn btn-mini" onclick="changePage('Despacho-GC', 'first')">⏮</button>
+          <button class="btn btn-mini" onclick="changePage('Despacho-GC', 'prev')">◀ Anterior</button>
+          <span id="pagInfoGc" style="font-weight:700; padding:0 6px;">Página 1 de 1</span>
+          <button class="btn btn-mini" onclick="changePage('Despacho-GC', 'next')">Siguiente ▶</button>
+          <button class="btn btn-mini" onclick="changePage('Despacho-GC', 'last')">⏭</button>
+        </div>
+        <div class="pagination-controls">
+          <label for="pageSizeGc" style="font-weight:600; color:var(--muted);">Filas por página:</label>
+          <select id="pageSizeGc" onchange="changePageSize('Despacho-GC', this.value)">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 3: CALENDARIO -->
+    <section id="sheet-calendario" class="sheet-panel">
+      <div class="calendar-toolbar">
+        <strong>Año:</strong>
+        <input type="number" id="calAnio" value="2026" min="2000" max="2100" class="uf-input" style="width:82px; padding:3px 6px;" />
+        <button class="btn btn-blue btn-mini" id="btnPushCalSheet">☁️ Actualizar hoja Calendario en Google Sheets</button>
+        <div class="tool-sep"></div>
+        <strong style="font-size:0.76rem;">Analizar mes(es):</strong>
+        <div id="calMonthPills" class="month-pills"></div>
+        <button class="btn btn-mini" id="btnCalAllMonths" title="Mostrar los 12 meses">Todos (12)</button>
+      </div>
+      <div class="calendar-scroll">
+        <div id="calendarContainer" class="calendar-3x4"></div>
+      </div>
+    </section>
+
+    <!-- HOJA 4: BD_TIPOS -->
+    <section id="sheet-bdtipos" class="sheet-panel">
+      <div class="card-box">
+        <div class="inline-form">
+          <div class="fg">
+            <label for="filterTipoGrupo">Filtrar por tipo (Categoría)</label>
+            <select id="filterTipoGrupo" class="uf-select" style="min-width:190px;">
+              <option value="TODOS">-- TODOS --</option>
+              <option value="TIPO">TIPO</option>
+              <option value="REMITENTE">REMITENTE</option>
+              <option value="PROCESO">PROCESO</option>
+              <option value="SITUACION">SITUACION</option>
+              <option value="PROCEDENCIA">PROCEDENCIA</option>
+              <option value="ATENDIDO_POR">ATENDIDO_POR</option>
+            </select>
+          </div>
+          <div class="fg" style="min-width:250px;">
+            <label for="newTipoDetalle">detalle (Nuevo valor para la categoría elegida)</label>
+            <input type="text" id="newTipoDetalle" class="uf-input" placeholder="Ej. CARTA, GERENCIA COMERCIAL, SEDMAIL..." />
+          </div>
+          <button class="btn btn-primary" id="btnAddBdTipo">➕ Agregar a bd_tipos</button>
+        </div>
+      </div>
+
+      <div class="excel-grid-wrap" id="wrapBdTipos">
+        <table class="excel-table zebra" id="tableBdTipos" data-sheet-name="bd_tipos">
+          <colgroup id="colgroupBdTipos"></colgroup>
+          <thead>
+            <tr>
+              <th data-col="codigo">codigo<span class="col-resizer"></span></th>
+              <th data-col="tipo">tipo<span class="col-resizer"></span></th>
+              <th data-col="detalle">detalle<span class="col-resizer"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBdTipos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HOJA 5: METAS -->
+    <section id="sheet-metas" class="sheet-panel">
+      <div class="card-box">
+        <div class="inline-form">
+          <div class="fg">
+            <label for="metaAnio">Año</label>
+            <input type="number" id="metaAnio" value="2026" class="uf-input" style="width:90px;" />
+          </div>
+          <div class="fg">
+            <label for="metaM1">Mes 1</label>
+            <input type="number" id="metaM1" value="9" min="1" max="12" class="uf-input" style="width:70px;" />
+          </div>
+          <div class="fg">
+            <label for="metaM2">Mes 2</label>
+            <input type="number" id="metaM2" value="10" min="1" max="12" class="uf-input" style="width:70px;" />
+          </div>
+          <div class="fg">
+            <label for="metaM3">Mes 3</label>
+            <input type="number" id="metaM3" value="11" min="1" max="12" class="uf-input" style="width:70px;" />
+          </div>
+          <div class="fg">
+            <label for="metaCanal">Filtro Canal (Col I)</label>
+            <select id="metaCanal" class="uf-select">
+              <option value="ALL">SEDMAIL + MPV + correo (Modulo3)</option>
+              <option value="SEDMAIL">Solo SEDMAIL (Modulo1)</option>
+              <option value="MPV">Solo MPV</option>
+              <option value="CORREO">Solo correo</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btnGenerarMetas">📊 Generar Informe Trimestral</button>
+          <button class="btn btn-blue" id="btnPushMetasSheet">☁️ Crear hoja Metas en Google Sheets</button>
+          <button class="btn btn-success" id="btnExportMetasXlsx">📥 Exportar Metas (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="excel-grid-wrap" id="wrapMetas">
+        <table class="excel-table zebra" id="tableMetas" data-sheet-name="Metas">
+          <colgroup id="colgroupMetas"></colgroup>
+          <thead>
+            <tr>
+              <th data-col="item">Item<span class="col-resizer"></span></th>
+              <th data-col="fRegistro">Fecha Reg.<span class="col-resizer"></span></th>
+              <th data-col="registro">Registro<span class="col-resizer"></span></th>
+              <th data-col="tipo">Tipo<span class="col-resizer"></span></th>
+              <th data-col="numero">Número<span class="col-resizer"></span></th>
+              <th data-col="remitente">Remitente<span class="col-resizer"></span></th>
+              <th data-col="proceso">Proceso<span class="col-resizer"></span></th>
+              <th data-col="situacion">Situación<span class="col-resizer"></span></th>
+              <th data-col="procedencia">Procedencia<span class="col-resizer"></span></th>
+              <th data-col="observacion">Observación<span class="col-resizer"></span></th>
+              <th data-col="atendidoPor">Atendido por<span class="col-resizer"></span></th>
+              <th data-col="fInicio">F. INICIO<span class="col-resizer"></span></th>
+              <th data-col="fFin">F. FINAL<span class="col-resizer"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMetas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HOJA 6: ANEXO 1 -->
+    <section id="sheet-anexo1" class="sheet-panel">
+      <div class="anexo-header-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:#0f172a; font-size:0.9rem;">📄 Anexo 1</strong>
+          <span class="anexo-mod-badge" id="modAnexo1">🕒 Última modificación: --</span>
+          <span class="anexo-edit-hint">✏️ Doble clic para editar | Arrastra el mouse para seleccionar varias celdas</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+          <div class="anexo-global-search-wrap">
+            <input type="text" class="uf-input js-anexo-global-search" data-drop="dropAnexo1" placeholder="🔍 Buscar en los 3 Anexos (nombre, apellido, RUC)..." autocomplete="off" />
+            <div id="dropAnexo1" class="anexo-quick-dropdown"></div>
+          </div>
+          <input type="text" id="filterAnexo1" class="uf-input" placeholder="Filtrar solo Anexo 1..." style="max-width:210px;" />
+        </div>
+      </div>
+      <div class="excel-grid-wrap" id="wrapAnexo1">
+        <table class="anexo-raw-table" id="tableAnexo1" data-sheet-name="Anexo 1"><colgroup id="colgroupAnexo1"></colgroup><thead id="theadAnexo1"></thead><tbody id="tbodyAnexo1"></tbody></table>
+      </div>
+    </section>
+
+    <!-- HOJA 7: ANEXO -->
+    <section id="sheet-anexo" class="sheet-panel">
+      <div class="anexo-header-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:#0f172a; font-size:0.9rem;">📄 Anexo</strong>
+          <span class="anexo-mod-badge" id="modAnexo">🕒 Última modificación: --</span>
+          <span class="anexo-edit-hint">✏️ Doble clic para editar | Arrastra el mouse para seleccionar varias celdas</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+          <div class="anexo-global-search-wrap">
+            <input type="text" class="uf-input js-anexo-global-search" data-drop="dropAnexo" placeholder="🔍 Buscar en los 3 Anexos (nombre, apellido, RUC)..." autocomplete="off" />
+            <div id="dropAnexo" class="anexo-quick-dropdown"></div>
+          </div>
+          <input type="text" id="filterAnexo" class="uf-input" placeholder="Filtrar solo Anexo..." style="max-width:210px;" />
+        </div>
+      </div>
+      <div class="excel-grid-wrap" id="wrapAnexo">
+        <table class="anexo-raw-table" id="tableAnexo" data-sheet-name="Anexo"><colgroup id="colgroupAnexo"></colgroup><thead id="theadAnexo"></thead><tbody id="tbodyAnexo"></tbody></table>
+      </div>
+    </section>
+
+    <!-- HOJA 8: ANEX - SEC -->
+    <section id="sheet-anexsec" class="sheet-panel">
+      <div class="anexo-header-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:#0f172a; font-size:0.9rem;">📄 ANEX - SEC</strong>
+          <span class="anexo-mod-badge" id="modAnexSec">🕒 Última modificación: --</span>
+          <span class="anexo-edit-hint">✏️ Doble clic para editar | Arrastra el mouse para seleccionar varias celdas</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+          <div class="anexo-global-search-wrap">
+            <input type="text" class="uf-input js-anexo-global-search" data-drop="dropAnexSec" placeholder="🔍 Buscar en los 3 Anexos (nombre, apellido, RUC)..." autocomplete="off" />
+            <div id="dropAnexSec" class="anexo-quick-dropdown"></div>
+          </div>
+          <input type="text" id="filterAnexSec" class="uf-input" placeholder="Filtrar solo ANEX - SEC..." style="max-width:210px;" />
+        </div>
+      </div>
+      <div class="excel-grid-wrap" id="wrapAnexSec">
+        <table class="anexo-raw-table" id="tableAnexSec" data-sheet-name="ANEX - SEC"><colgroup id="colgroupAnexSec"></colgroup><thead id="theadAnexSec"></thead><tbody id="tbodyAnexSec"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR: PESTAÑAS MOVIBLES + CONTADOR DE REGISTROS + GUARDAR ORDEN -->
+  <nav class="excel-tabs-bar">
+    <div id="tabsList" class="tabs-list">
+      <button class="sheet-tab active" draggable="true" data-sheet="sheet-esce">⋮⋮ Despacho-ESCE</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-gc">⋮⋮ Despacho-GC</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-calendario">⋮⋮ Calendario</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-bdtipos">⋮⋮ bd_tipos</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-metas">⋮⋮ Metas (Trimestral)</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-anexo1">⋮⋮ Anexo 1</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-anexo">⋮⋮ Anexo</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-anexsec">⋮⋮ ANEX - SEC</button>
+    </div>
+    <div class="tabs-right-info">
+      <span id="bottomRecordCounter" class="record-counter-pill">Registros: 0</span>
+      <button class="tab-config-btn" id="btnSaveTabOrder">💾 Guardar orden</button>
+    </div>
+  </nav>
+
+  <!-- FORMULARIO MODAL USERFORM -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="userform-window">
+      <div class="userform-titlebar">
+        <span id="ufTitle">Despacho de Documentos ESCE - Ana Maria Moreno</span>
+        <button class="userform-close" id="btnCloseModal" title="Cerrar">✕</button>
+      </div>
+      <form id="ufForm" class="uf-body">
+        <div class="uf-top-row">
+          <div class="uf-label">Item</div>
+          <input type="number" id="txtItem" class="uf-input right" required />
+          <button type="button" class="btn" id="btnNuevoReg" style="justify-content:center;">Nuevo Registro</button>
+        </div>
+
+        <div class="uf-yellow-bar">CONTROL DE DOCUMENTOS</div>
+
+        <div class="uf-grid-2">
+          <div class="uf-label">Fecha Reg.</div>
+          <input type="date" id="txtFRegistro" class="uf-input" required />
+          <div class="uf-label">Registro</div>
+          <input type="text" id="txtRegistro" class="uf-input right" required />
+        </div>
+
+        <div class="uf-grid-2">
+          <div class="uf-label">Tipo</div>
+          <select id="txtTipo" class="uf-select" data-tipo="TIPO"></select>
+          <div class="uf-label">Número</div>
+          <input type="text" id="txtNumero" class="uf-input" />
+        </div>
+
+        <div class="uf-grid-2">
+          <div class="uf-label">Remitente</div>
+          <div class="searchable-wrap">
+            <input type="text" id="txtRemitenteSearch" class="uf-input" placeholder="Buscar y elegir remitente..." autocomplete="off" />
+            <div id="remitenteList" class="searchable-list"></div>
+          </div>
+          <div class="uf-label-check">
+            <span>Proceso</span>
+            <input type="checkbox" id="chkProcesoActivo" title="Desmarcar para: CON COPIA A DESPACHO GC (copia a Despacho-GC)" checked />
+          </div>
+          <select id="txtProceso" class="uf-select" data-tipo="PROCESO"></select>
+        </div>
+
+        <div class="uf-grid-2">
+          <div class="uf-label">Situación</div>
+          <select id="txtSituacion" class="uf-select" data-tipo="SITUACION"></select>
+          <div class="uf-label">Procedencia</div>
+          <select id="txtProcedencia" class="uf-select" data-tipo="PROCEDENCIA"></select>
+        </div>
+
+        <div class="uf-grid-full">
+          <div class="uf-label">Observación</div>
+          <input type="text" id="txtObservacion" class="uf-input" />
+        </div>
+
+        <div class="uf-grid-full">
+          <div class="uf-label">Atendido por</div>
+          <select id="txtAtendido" class="uf-select" data-tipo="ATENDIDO_POR"></select>
+        </div>
+
+        <div id="ateNumeroRow" class="ate-num-row">
+          <div class="ate-num-label" id="ateNumeroLabel">N° Documento</div>
+          <input type="text" id="txtAtendidoNumero" class="uf-input" placeholder="Ej. N° 050-2026-ESCE" />
+        </div>
+
+        <div class="uf-yellow-thin"></div>
+
+        <div class="uf-grid-2">
+          <div class="uf-label">F. INICIO</div>
+          <input type="date" id="txtFInicio" class="uf-input" />
+          <div class="uf-label">F. FINAL</div>
+          <input type="date" id="txtFFin" class="uf-input" />
+        </div>
+
+        <!-- Limpiar a la IZQUIERDA, Navegación al CENTRO, Guardar a la DERECHA -->
+        <div class="uf-actions-bar">
+          <button type="button" class="uf-icon-btn note" id="btnClearForm" title="Limpiar campos">
+            <span class="ico">🧹</span><span>Limpiar</span>
+          </button>
+
+          <div class="uf-nav-center">
+            <button type="button" class="uf-icon-btn nav" id="btnFirst" title="Primer registro">
+              <span class="ico">⏮</span><span>Primero</span>
+            </button>
+            <button type="button" class="uf-icon-btn nav" id="btnPrev" title="Registro anterior">
+              <span class="ico">◀</span><span>Anterior</span>
+            </button>
+            <button type="button" class="uf-icon-btn nav" id="btnNext" title="Siguiente registro">
+              <span class="ico">▶</span><span>Siguiente</span>
+            </button>
+            <button type="button" class="uf-icon-btn nav" id="btnLast" title="Último registro">
+              <span class="ico">⏭</span><span>Último</span>
+            </button>
+          </div>
+
+          <button type="submit" class="uf-icon-btn save" title="Guardar registro">
+            <span class="ico">💾</span><span>Guardar</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL PARA CARGAR BACKUP -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="userform-window" style="max-width:560px;">
+      <div class="userform-titlebar">
+        <span>📂 Backups Disponibles (Carpeta Backup)</span>
+        <button class="userform-close" id="btnCloseBackupModal" title="Cerrar">✕</button>
+      </div>
+      <div class="uf-body" style="padding:12px;">
+        <p style="font-size:0.82rem; color:#334155; margin-bottom:10px;">
+          Selecciona un backup para consultarlo en pantalla. <strong>No modificará ni afectará tu información actual.</strong>
+        </p>
+        <div id="backupListContainer" style="max-height:300px; overflow-y:auto; border:1px solid #94a3b8; border-radius:6px; background:#fff;"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL BUSCAR ANEXO (NOMBRE / APELLIDO -> RUC / ANEXO) -->
+  <div class="modal-backdrop" id="searchAnexoModal">
+    <div class="userform-window" style="max-width:740px;">
+      <div class="userform-titlebar">
+        <span>🔍 Buscar Anexo — Consulta por Nombre y/o Apellido (Anexo 1, Anexo, ANEX - SEC)</span>
+        <button class="userform-close" id="btnCloseSearchAnexo" title="Cerrar">✕</button>
+      </div>
+      <div class="uf-body" style="padding:12px;">
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <input type="text" id="inputSearchAnexo" class="uf-input" placeholder="Escribe nombre y/o apellido (ej. Humberto Reyes, Martha Ávalos, Edith Tapia)..." style="flex:1; min-width:260px;" autocomplete="off" />
+          <select id="selectAnexoScope" class="uf-select" style="width:170px;">
+            <option value="ALL">Todas las hojas (3)</option>
+            <option value="Anexo 1">Solo Anexo 1</option>
+            <option value="Anexo">Solo Anexo</option>
+            <option value="ANEX - SEC">Solo ANEX - SEC</option>
+          </select>
+        </div>
+        <div id="searchAnexoCount" style="font-size:0.78rem; font-weight:700; color:#1e3a8a; margin-bottom:8px;"></div>
+        <div id="searchAnexoResults" style="max-height:380px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcxefR0XIKTjjMaPqvl77XGrCQ3zunA7FHH7sa22LhaVVN1XzVdw_-D6roaNfD1FSB/exec";
+    const PRIORITY_DOCS = ["CARTA", "INFORME", "MEMORANDO"];
+
+    const DESPACHO_COLS = ["item","fRegistro","registro","tipo","numero","remitente","proceso","situacion","procedencia","observacion","atendidoPor","fInicio","fFin"];
+    const DESPACHO_HEADERS = ["Item","Fecha Reg.","Registro","Tipo","Número","Remitente","Proceso","Situación","Procedencia","Observación","Atendido por","F. INICIO","F. FINAL"];
+    const DEFAULT_WIDTHS_DESPACHO = [70, 105, 115, 110, 115, 180, 130, 130, 120, 220, 175, 105, 105];
+    const DEFAULT_WIDTHS_BDTIPOS = [130, 180, 360];
+
+    const SELECT_FIELDS = [
+      { tipo: "TIPO",         selectId: "txtTipo" },
+      { tipo: "PROCESO",      selectId: "txtProceso" },
+      { tipo: "SITUACION",    selectId: "txtSituacion" },
+      { tipo: "PROCEDENCIA",  selectId: "txtProcedencia" },
+      { tipo: "ATENDIDO_POR", selectId: "txtAtendido" }
+    ];
+
+    let state = {
+      activeSheet: "Despacho-ESCE",
+      activePanelId: "sheet-esce",
+      esce: [],
+      gc: [],
+      bdTipos: [],
+      config: {},
+      currentIndex: 0,
+      dateFilter: null,
+      lastMetas: [],
+      colWidths: {},     // { "Despacho-ESCE": [w0..w12], ... }
+      cellFormats: {},   // { "Despacho-ESCE": { cells: {"item_col": style}, rows: {"item": style}, cols: {"col": style} } }
+      selectedCell: null,// { sheetName, rowKey, colKey, td }
+      fmtBold: false,
+      fmtItalic: false,
+      fmtUnderline: false,
+      fmtAlign: "",
+      formatPainterStyle: null,
+      selectedRange: null, // { sheetName, rowKey, colKeys: [], colIndices: [] }
+      internalClipboard: "",
+      sort: {
+        "Despacho-ESCE": { col: "item", dir: 1 },
+        "Despacho-GC": { col: "item", dir: 1 }
+      },
+      page: { "Despacho-ESCE": 1, "Despacho-GC": 1 },
+      pageSize: { "Despacho-ESCE": 100, "Despacho-GC": 100 },
+      filteredCache: { "Despacho-ESCE": [], "Despacho-GC": [] },
+      renderedTabs: { "sheet-esce": false, "sheet-gc": false, "sheet-calendario": false, "sheet-bdtipos": false, "sheet-metas": false },
+      isBackupMode: false,
+      backupName: "",
+      liveSnapshot: null,
+      anexos: {}
+    };
+
+    const overlayEl = document.getElementById("loadingOverlay");
+    const loadingTitleEl = document.getElementById("loadingTitle");
+    const loadingSubEl = document.getElementById("loadingSub");
+    const statusEl = document.getElementById("globalStatus");
+    const modalEl = document.getElementById("formModal");
+    const btnAbrirFormEl = document.getElementById("btnAbrirForm");
+    const bottomCounterEl = document.getElementById("bottomRecordCounter");
+
+    const ateSelectEl = document.getElementById("txtAtendido");
+    const ateNumRowEl = document.getElementById("ateNumeroRow");
+    const ateNumLabelEl = document.getElementById("ateNumeroLabel");
+    const ateNumInputEl = document.getElementById("txtAtendidoNumero");
+    const chkProcesoEl = document.getElementById("chkProcesoActivo");
+    const selProcesoEl = document.getElementById("txtProceso");
+    const remSearchEl = document.getElementById("txtRemitenteSearch");
+    const remListEl = document.getElementById("remitenteList");
+
+    function showLoading(title, sub = "") {
+      loadingTitleEl.textContent = title;
+      loadingSubEl.textContent = sub;
+      overlayEl.classList.remove("hidden");
+    }
+    function hideLoading() { overlayEl.classList.add("hidden"); }
+
+    function notify(msg, type = "info") {
+      statusEl.className = "status-banner show " + (type === "ok" ? "ok" : type === "warn" ? "warn" : "");
+      statusEl.textContent = msg;
+    }
+
+    async function postAppsScript(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function parseDateParts(raw) {
+      if (!raw) return null;
+      const clean = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+        const [y, m, d] = clean.split("-").map(Number);
+        const dd = String(d).padStart(2, "0"), mm = String(m).padStart(2, "0");
+        return { day: d, month: m, year: y, dot: `${dd}.${mm}.${y}`, slash: `${dd}/${mm}/${y}`, iso: clean, ym: `${mm}.${y}` };
+      }
+      const parts = clean.replace(/\//g, ".").split(".");
+      if (parts.length !== 3) return null;
+      const d = parseInt(parts[0], 10), m = parseInt(parts[1], 10), y = parseInt(parts[2], 10);
+      if (!d || !m || !y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dd = String(d).padStart(2, "0"), mm = String(m).padStart(2, "0");
+      return { day: d, month: m, year: y, dot: `${dd}.${mm}.${y}`, slash: `${dd}/${mm}/${y}`, iso: `${y}-${mm}-${dd}`, ym: `${mm}.${y}` };
+    }
+    function toIsoDate(raw) { const p = parseDateParts(raw); return p ? p.iso : ""; }
+    function toDotDate(iso) { const p = parseDateParts(iso); return p ? p.dot : ""; }
+
+    function isDocPrefixItem(val) {
+      return /^(CARTA|INFORME|MEMORANDO|MDM)\b/.test(String(val || "").trim().toUpperCase());
+    }
+
+    function splitDocValue(raw) {
+      const u = String(raw || "").trim().toUpperCase();
+      if (/^CARTA\b/.test(u)) return { base: "CARTA", rest: u.replace(/^CARTA\s*/i, "").trim() };
+      if (/^INFORME\b/.test(u)) return { base: "INFORME", rest: u.replace(/^INFORME\s*/i, "").trim() };
+      if (/^MEMORANDO\b/.test(u)) return { base: "MEMORANDO", rest: u.replace(/^MEMORANDO\s*/i, "").trim() };
+      if (/^MDM\b/.test(u)) return { base: "MEMORANDO", rest: u.replace(/^MDM\s*/i, "").trim() };
+      return { base: u, rest: "" };
+    }
+
+    function getAnexoDefaultWidths(sheetName) {
+      const sh = state.anexos[sheetName];
+      const cols = (sh && sh.rows && sh.rows[0]) ? sh.rows[0].length : 6;
+      return Array.from({ length: cols }, (_, i) => (i === 1 || i === 2) ? 220 : 120);
+    }
+
+    function getActiveTableMeta() {
+      if (state.activePanelId === "sheet-esce") return { sheetName: "Despacho-ESCE", tableId: "tableEsce", wrapId: "wrapEsce", colgroupId: "colgroupEsce", defaults: DEFAULT_WIDTHS_DESPACHO };
+      if (state.activePanelId === "sheet-gc") return { sheetName: "Despacho-GC", tableId: "tableGc", wrapId: "wrapGc", colgroupId: "colgroupGc", defaults: DEFAULT_WIDTHS_DESPACHO };
+      if (state.activePanelId === "sheet-bdtipos") return { sheetName: "bd_tipos", tableId: "tableBdTipos", wrapId: "wrapBdTipos", colgroupId: "colgroupBdTipos", defaults: DEFAULT_WIDTHS_BDTIPOS };
+      if (state.activePanelId === "sheet-metas") return { sheetName: "Metas", tableId: "tableMetas", wrapId: "wrapMetas", colgroupId: "colgroupMetas", defaults: DEFAULT_WIDTHS_DESPACHO };
+      if (state.activePanelId === "sheet-anexo1") return { sheetName: "Anexo 1", tableId: "tableAnexo1", wrapId: "wrapAnexo1", colgroupId: "colgroupAnexo1", defaults: getAnexoDefaultWidths("Anexo 1") };
+      if (state.activePanelId === "sheet-anexo") return { sheetName: "Anexo", tableId: "tableAnexo", wrapId: "wrapAnexo", colgroupId: "colgroupAnexo", defaults: getAnexoDefaultWidths("Anexo") };
+      if (state.activePanelId === "sheet-anexsec") return { sheetName: "ANEX - SEC", tableId: "tableAnexSec", wrapId: "wrapAnexSec", colgroupId: "colgroupAnexSec", defaults: getAnexoDefaultWidths("ANEX - SEC") };
+      return null;
+    }
+
+    // ==========================================
+    // CONTADOR INFERIOR DE REGISTROS
+    // ==========================================
+    function updateBottomRecordCounter() {
+      const sel = state.selectedCell;
+      const posTxt = (sheet) => (sel && sel.sheetName === sheet && sel.rowPos) ? `Registro ${sel.rowPos} de ` : "Registro - de ";
+
+      if (state.activePanelId === "sheet-esce") {
+        const vis = state.filteredCache["Despacho-ESCE"].length;
+        bottomCounterEl.textContent = `Despacho-ESCE — ${posTxt("Despacho-ESCE")}${vis} (Total: ${state.esce.length})`;
+      } else if (state.activePanelId === "sheet-gc") {
+        const vis = state.filteredCache["Despacho-GC"].length;
+        bottomCounterEl.textContent = `Despacho-GC — ${posTxt("Despacho-GC")}${vis} (Total: ${state.gc.length})`;
+      } else if (state.activePanelId === "sheet-bdtipos") {
+        const selCat = document.getElementById("filterTipoGrupo").value;
+        const vis = selCat === "TODOS" ? state.bdTipos.length : state.bdTipos.filter(r => r.tipo.toUpperCase() === selCat).length;
+        bottomCounterEl.textContent = `bd_tipos — ${posTxt("bd_tipos")}${vis} (Total: ${state.bdTipos.length})`;
+      } else if (state.activePanelId === "sheet-metas") {
+        bottomCounterEl.textContent = `Metas — ${posTxt("Metas")}${state.lastMetas.length}`;
+      } else if (state.activePanelId === "sheet-anexo1") {
+        const d = state.anexos["Anexo 1"];
+        bottomCounterEl.textContent = `Anexo 1 — Filas: ${d && d.rows ? d.rows.length : 0}`;
+      } else if (state.activePanelId === "sheet-anexo") {
+        const d = state.anexos["Anexo"];
+        bottomCounterEl.textContent = `Anexo — Filas: ${d && d.rows ? d.rows.length : 0}`;
+      } else if (state.activePanelId === "sheet-anexsec") {
+        const d = state.anexos["ANEX - SEC"];
+        bottomCounterEl.textContent = `ANEX - SEC — Filas: ${d && d.rows ? d.rows.length : 0}`;
+      } else {
+        bottomCounterEl.textContent = `Calendario Anual (${document.getElementById("calAnio").value})`;
+      }
+    }
+
+    // ==========================================
+    // NAVEGACIÓN INICIO / FINAL DE LA HOJA
+    // ==========================================
+    document.getElementById("btnScrollTop").addEventListener("click", () => {
+      const meta = getActiveTableMeta();
+      if (!meta) return;
+      if (meta.sheetName === "Despacho-ESCE" || meta.sheetName === "Despacho-GC") {
+        changePage(meta.sheetName, "first");
+      }
+      document.getElementById(meta.wrapId).scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("btnScrollBottom").addEventListener("click", () => {
+      const meta = getActiveTableMeta();
+      if (!meta) return;
+      if (meta.sheetName === "Despacho-ESCE" || meta.sheetName === "Despacho-GC") {
+        changePage(meta.sheetName, "last");
+      }
+      const wrap = document.getElementById(meta.wrapId);
+      setTimeout(() => wrap.scrollTo({ top: wrap.scrollHeight, behavior: "smooth" }), 20);
+    });
+
+    // ==========================================
+    // ANCHOS DE COLUMNA REDIMENSIONABLES + AUTOAJUSTE + GUARDADO
+    // ==========================================
+    function setTableTotalWidth(tableId, widths) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const total = widths.reduce((sum, w) => sum + (parseInt(w, 10) || 60), 0);
+      table.style.width = total + "px";
+    }
+
+    function applyColWidths(tableId, colgroupId, sheetName, defaultWidths) {
+      const cg = document.getElementById(colgroupId);
+      const saved = state.colWidths[sheetName];
+      const widths = (Array.isArray(saved) && saved.length === defaultWidths.length) ? saved : defaultWidths.slice();
+      cg.innerHTML = widths.map(w => `<col style="width:${w}px;">`).join("");
+      setTableTotalWidth(tableId, widths);
+    }
+
+    let colWidthSaveTimer = null;
+    function persistColWidths(sheetName) {
+      localStorage.setItem("esce_col_widths", JSON.stringify(state.colWidths));
+      clearTimeout(colWidthSaveTimer);
+      colWidthSaveTimer = setTimeout(async () => {
+        try {
+          await postAppsScript({ action: "saveConfig", key: "col_widths", value: state.colWidths, hoja: sheetName });
+          notify(`Anchos de columna de ${sheetName} guardados en 'configuracion'.`, "ok");
+        } catch (err) {
+          notify("Anchos guardados localmente. Error en Apps Script: " + err.message, "warn");
+        }
+      }, 500);
+    }
+
+    function bindColumnResizers(tableId, colgroupId, sheetName, defaultWidths) {
+      const table = document.getElementById(tableId);
+      const headers = table.querySelectorAll("thead th");
+      headers.forEach((th, colIdx) => {
+        const handle = th.querySelector(".col-resizer");
+        if (!handle) return;
+        handle.addEventListener("click", e => e.stopPropagation());
+        handle.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handle.classList.add("resizing");
+          const cg = document.getElementById(colgroupId);
+          const colEl = cg.children[colIdx];
+          const startX = e.pageX;
+          const startW = colEl ? parseInt(colEl.style.width, 10) || th.offsetWidth : th.offsetWidth;
+
+          const onMove = (ev) => {
+            const newW = Math.max(24, startW + (ev.pageX - startX));
+            if (colEl) colEl.style.width = newW + "px";
+            const curWidths = Array.from(cg.children).map((c, i) => parseInt(c.style.width, 10) || defaultWidths[i]);
+            setTableTotalWidth(tableId, curWidths);
+          };
+          const onUp = () => {
+            handle.classList.remove("resizing");
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("mouseup", onUp);
+            const currentWidths = Array.from(cg.children).map((c, i) => parseInt(c.style.width, 10) || defaultWidths[i]);
+            state.colWidths[sheetName] = currentWidths;
+            persistColWidths(sheetName);
+          };
+          document.addEventListener("mousemove", onMove);
+          document.addEventListener("mouseup", onUp);
+        });
+      });
+    }
+
+    function disableWrapAndSave() {
+      document.getElementById("cfgWrap").checked = false;
+      document.querySelectorAll("table.excel-table, table.anexo-raw-table").forEach(t => t.classList.remove("wrap-text"));
+      const vc = readVisualConfig();
+      vc.wrap = false;
+      localStorage.setItem("esce_visual_cfg", JSON.stringify(vc));
+      postAppsScript({ action: "saveConfig", key: "visual_style", value: vc, hoja: "GLOBAL" }).catch(() => {});
+    }
+
+    // Botón ↔ Ajustar columnas (al contenido, en 1 sola línea)
+    document.getElementById("btnAutoFitCols").addEventListener("click", () => {
+      const meta = getActiveTableMeta();
+      if (!meta) return notify("Cambia a una hoja de tabla para ajustar columnas.", "warn");
+      const table = document.getElementById(meta.tableId);
+      const cg = document.getElementById(meta.colgroupId);
+      const ths = table.querySelectorAll("thead th");
+      const rows = table.querySelectorAll("tbody tr");
+      const fontSize = parseInt(getComputedStyle(table).fontSize, 10) || 13;
+      const charPx = Math.max(7, Math.round(fontSize * 0.62));
+
+      disableWrapAndSave();
+
+      const newWidths = [];
+      ths.forEach((th, cIdx) => {
+        let maxChars = th.textContent.trim().length + 3;
+        const limitRows = Math.min(rows.length, 250);
+        for (let r = 0; r < limitRows; r++) {
+          const td = rows[r].children[cIdx];
+          if (td && !td.classList.contains("can-overflow")) {
+            const len = td.textContent.trim().length;
+            if (len > maxChars) maxChars = len;
+          }
+        }
+        const w = Math.min(Math.max(maxChars * charPx + 20, 55), 360);
+        newWidths.push(w);
+        if (cg.children[cIdx]) cg.children[cIdx].style.width = w + "px";
+      });
+
+      setTableTotalWidth(meta.tableId, newWidths);
+      state.colWidths[meta.sheetName] = newWidths;
+      persistColWidths(meta.sheetName);
+    });
+
+    // Botón ->Ajustar Columnas<- (comprime al ancho de pantalla en 1 sola línea sin agrandar filas, ocultando texto sobrante)
+    document.getElementById("btnFitScreenNoWrap").addEventListener("click", () => {
+      const meta = getActiveTableMeta();
+      if (!meta) return notify("Cambia a una hoja de tabla para ajustar columnas.", "warn");
+      const wrapEl = document.getElementById(meta.wrapId);
+      const cg = document.getElementById(meta.colgroupId);
+
+      disableWrapAndSave();
+
+      const availableW = Math.max(600, wrapEl.clientWidth - 20);
+      const baseSum = meta.defaults.reduce((a, b) => a + b, 0);
+      const newWidths = meta.defaults.map((defW, idx) => {
+        const w = Math.max(42, Math.floor((defW / baseSum) * availableW));
+        if (cg.children[idx]) cg.children[idx].style.width = w + "px";
+        return w;
+      });
+
+      setTableTotalWidth(meta.tableId, newWidths);
+      state.colWidths[meta.sheetName] = newWidths;
+      persistColWidths(meta.sheetName);
+    });
+
+    // ==========================================
+    // FORMATO DE CELDA / FILA / COLUMNA + GUARDADO EN CONFIGURACION
+    // ==========================================
+    function getSheetFormats(sheetName) {
+      if (!state.cellFormats[sheetName]) state.cellFormats[sheetName] = { cells: {}, rows: {}, cols: {} };
+      return state.cellFormats[sheetName];
+    }
+
+    function computeCellStyle(sheetName, rowKey, colKey) {
+      const sf = state.cellFormats[sheetName];
+      if (!sf) return null;
+      const colFmt = sf.cols ? sf.cols[colKey] : null;
+      const rowFmt = sf.rows ? sf.rows[rowKey] : null;
+      const cellFmt = sf.cells ? sf.cells[`${rowKey}_${colKey}`] : null;
+      if (!colFmt && !rowFmt && !cellFmt) return null;
+      return Object.assign({}, colFmt || {}, rowFmt || {}, cellFmt || {});
+    }
+
+    function applyInlineFormatToTd(td, fmt, tableId, colIdx) {
+      if (!fmt) return;
+      if (fmt.bg) td.style.backgroundColor = fmt.bg;
+      const txtColor = fmt.c || fmt.color;
+      if (txtColor) td.style.color = txtColor;
+      if (fmt.b || fmt.bold) td.style.fontWeight = "700";
+      else if (fmt.b === 0) td.style.fontWeight = "400";
+      if (fmt.i || fmt.italic) td.style.fontStyle = "italic";
+      else if (fmt.i === 0) td.style.fontStyle = "normal";
+      if (fmt.u) td.style.textDecoration = "underline";
+      else if (fmt.u === 0) td.style.textDecoration = "none";
+      if (fmt.a) td.style.textAlign = fmt.a;
+
+      // Centrar en la selección (sin combinar celdas)
+      if (fmt.span && fmt.span > 1 && tableId !== undefined && colIdx !== undefined) {
+        const table = document.getElementById(tableId);
+        const cg = table ? table.querySelector("colgroup") : null;
+        if (cg) {
+          let totalW = 0;
+          for (let k = 0; k < fmt.span; k++) {
+            const colEl = cg.children[colIdx + k];
+            totalW += colEl ? (parseInt(colEl.style.width, 10) || 100) : 100;
+          }
+          const rawTxt = td.textContent;
+          td.textContent = "";
+          const sp = document.createElement("span");
+          sp.className = "center-across-span";
+          sp.style.width = Math.max(40, totalW - 16) + "px";
+          sp.textContent = rawTxt;
+          td.appendChild(sp);
+          td.style.overflow = "visible";
+          td.style.zIndex = "5";
+          td.dataset.centerSpan = String(fmt.span);
+        }
+      }
+    }
+
+    function clearRangeSelectionVisual() {
+      document.querySelectorAll("td.cell-range-selected").forEach(x => x.classList.remove("cell-range-selected"));
+    }
+
+    function selectCellForFormat(td, sheetName, rowKey, colKey, rowPos = null, ev = null, colIdx = null) {
+      if (state._justDraggedRange) return;
+      // Si el modo "Copiar formato" está activo, pegar el formato al instante en esta celda
+      if (state.formatPainterStyle) {
+        const copied = Object.assign({}, state.formatPainterStyle);
+        const sf = getSheetFormats(sheetName);
+        if (!sf.cells) sf.cells = {};
+        const prevCell = sf.cells[`${rowKey}_${colKey}`];
+        if (prevCell && prevCell.span) copied.span = prevCell.span; // Conservar centrado en selección si existía
+        sf.cells[`${rowKey}_${colKey}`] = copied;
+
+        state.formatPainterStyle = null;
+        document.body.classList.remove("format-painter-mode");
+        document.getElementById("btnFormatPainter").classList.remove("btn-painter-active");
+
+        rerenderActiveTable();
+        persistCellFormats(sheetName);
+        notify(`🖌️ Formato pegado en ${sheetName} (Fila ${rowKey}, Col ${colKey}).`, "ok");
+        return;
+      }
+
+      const tr = td.parentElement;
+      const currentColIdx = colIdx !== null ? colIdx : Array.from(tr.children).indexOf(td);
+
+      // Selección de rango horizontal en la misma fila con Shift + Clic
+      if (ev && ev.shiftKey && state.selectedCell && state.selectedCell.sheetName === sheetName && state.selectedCell.rowKey === String(rowKey)) {
+        clearRangeSelectionVisual();
+        const startIdx = Math.min(state.selectedCell.colIdx, currentColIdx);
+        const endIdx = Math.max(state.selectedCell.colIdx, currentColIdx);
+        const colKeys = [];
+        const colIndices = [];
+        for (let i = startIdx; i <= endIdx; i++) {
+          const cell = tr.children[i];
+          if (cell) {
+            cell.classList.add("cell-range-selected");
+            colKeys.push(cell.dataset.colKey || colIndexToLetter(i));
+            colIndices.push(i);
+          }
+        }
+        state.selectedRange = { sheetName, rowKey: String(rowKey), colKeys, colIndices };
+        document.getElementById("selectionInfo").textContent = `Rango: ${sheetName} | Fila ${rowKey} | ${colKeys[0]}:${colKeys[colKeys.length - 1]} (${colKeys.length} celdas)`;
+        return;
+      }
+
+      clearRangeSelectionVisual();
+      state.selectedRange = null;
+      document.querySelectorAll("td.cell-selected").forEach(x => x.classList.remove("cell-selected"));
+      td.classList.add("cell-selected");
+      state.selectedCell = { sheetName, rowKey: String(rowKey), colKey: String(colKey), rowPos, colIdx: currentColIdx, td };
+      document.getElementById("selectionInfo").textContent = `Sel: ${sheetName} | Fila ${rowKey} | Col ${colKey}`;
+      updateBottomRecordCounter();
+    }
+
+    document.getElementById("btnFmtBold").addEventListener("click", (e) => {
+      state.fmtBold = !state.fmtBold;
+      e.currentTarget.classList.toggle("active-fmt", state.fmtBold);
+    });
+    document.getElementById("btnFmtItalic").addEventListener("click", (e) => {
+      state.fmtItalic = !state.fmtItalic;
+      e.currentTarget.classList.toggle("active-fmt", state.fmtItalic);
+    });
+    document.getElementById("btnFmtUnderline").addEventListener("click", (e) => {
+      state.fmtUnderline = !state.fmtUnderline;
+      e.currentTarget.classList.toggle("active-fmt", state.fmtUnderline);
+    });
+
+    function setAlignButton(alignVal) {
+      state.fmtAlign = (state.fmtAlign === alignVal) ? "" : alignVal;
+      document.getElementById("btnAlignLeft").classList.toggle("active-fmt", state.fmtAlign === "left");
+      document.getElementById("btnAlignCenter").classList.toggle("active-fmt", state.fmtAlign === "center");
+      document.getElementById("btnAlignRight").classList.toggle("active-fmt", state.fmtAlign === "right");
+    }
+    document.getElementById("btnAlignLeft").addEventListener("click", () => setAlignButton("left"));
+    document.getElementById("btnAlignCenter").addEventListener("click", () => setAlignButton("center"));
+    document.getElementById("btnAlignRight").addEventListener("click", () => setAlignButton("right"));
+
+    function cssColorToHex(cssVal) {
+      const s = String(cssVal || "").trim().toLowerCase();
+      if (!s || s === "transparent") return "";
+      if (/^#[0-9a-f]{6}$/i.test(s)) return s;
+      if (/^#[0-9a-f]{3}$/i.test(s)) {
+        return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+      }
+      const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/);
+      if (!m) return "";
+      if (m[4] !== undefined && parseFloat(m[4]) === 0) return ""; // Transparente (rgba(..., 0))
+      return "#" + [m[1], m[2], m[3]].map(x => Number(x).toString(16).padStart(2, "0")).join("");
+    }
+
+    function resolveLiveSelectedTd(sel) {
+      if (!sel) return null;
+      if (sel.td && document.body.contains(sel.td)) return sel.td;
+      const meta = getActiveTableMeta();
+      if (!meta || meta.sheetName !== sel.sheetName) return null;
+      const table = document.getElementById(meta.tableId);
+      if (!table) return null;
+      const tr = table.querySelector(`tbody tr[data-row-key="${sel.rowKey}"], tbody tr[data-row-num="${sel.rowKey}"]`);
+      if (!tr) return null;
+      return tr.querySelector(`td[data-col-key="${sel.colKey}"]`) || tr.children[sel.colIdx] || null;
+    }
+
+    // Botón Copiar Formato (Brocha)
+    document.getElementById("btnFormatPainter").addEventListener("click", (e) => {
+      if (state.formatPainterStyle) {
+        state.formatPainterStyle = null;
+        document.body.classList.remove("format-painter-mode");
+        e.currentTarget.classList.remove("btn-painter-active");
+        notify("Modo Copiar formato cancelado.", "info");
+        return;
+      }
+      if (!state.selectedCell) {
+        return notify("Primero haz clic en la celda cuyo formato deseas copiar.", "warn");
+      }
+      const { sheetName, rowKey, colKey, colIdx } = state.selectedCell;
+      const liveTd = resolveLiveSelectedTd(state.selectedCell);
+      const existing = computeCellStyle(sheetName, rowKey, colKey) || {};
+      const styleToCopy = {};
+
+      // 1) Color de fondo: prioridad JSON -> inline style -> datos originales de Anexo -> estilo computado
+      let bgHex = cssColorToHex(existing.bg);
+      if (!bgHex && liveTd && liveTd.style.backgroundColor) bgHex = cssColorToHex(liveTd.style.backgroundColor);
+      if (!bgHex && state.anexos[sheetName]) {
+        const shObj = state.anexos[sheetName];
+        const rIdx = parseInt(rowKey, 10) - 1;
+        if (shObj.bgs && shObj.bgs[rIdx] && shObj.bgs[rIdx][colIdx]) {
+          bgHex = cssColorToHex(shObj.bgs[rIdx][colIdx]);
+        }
+      }
+      if (!bgHex && liveTd) bgHex = cssColorToHex(getComputedStyle(liveTd).backgroundColor);
+      styleToCopy.bg = bgHex || "#ffffff";
+
+      // 2) Color de texto: prioridad JSON -> inline style -> datos originales de Anexo -> estilo computado
+      let cHex = cssColorToHex(existing.c || existing.color);
+      if (!cHex && liveTd && liveTd.style.color) cHex = cssColorToHex(liveTd.style.color);
+      if (!cHex && state.anexos[sheetName]) {
+        const shObj = state.anexos[sheetName];
+        const rIdx = parseInt(rowKey, 10) - 1;
+        if (shObj.colors && shObj.colors[rIdx] && shObj.colors[rIdx][colIdx]) {
+          cHex = cssColorToHex(shObj.colors[rIdx][colIdx]);
+        }
+      }
+      if (!cHex && liveTd) cHex = cssColorToHex(getComputedStyle(liveTd).color);
+      styleToCopy.c = cHex || "#0f172a";
+
+      // 3) Negrita, Cursiva, Subrayado y Alineación
+      const cs = liveTd ? getComputedStyle(liveTd) : null;
+      const isBold = (existing.b === 1 || existing.bold)
+        || (existing.b !== 0 && cs && parseInt(cs.fontWeight, 10) >= 600);
+      const isItalic = (existing.i === 1 || existing.italic)
+        || (existing.i !== 0 && cs && cs.fontStyle === "italic");
+      const isUnderline = (existing.u === 1)
+        || (existing.u !== 0 && cs && (cs.textDecorationLine || "").includes("underline"));
+      const align = existing.a || (cs && cs.textAlign && cs.textAlign !== "start" ? cs.textAlign : "left");
+
+      styleToCopy.b = isBold ? 1 : 0;
+      styleToCopy.i = isItalic ? 1 : 0;
+      styleToCopy.u = isUnderline ? 1 : 0;
+      styleToCopy.a = align;
+
+      // Reflejar los colores copiados en los selectores de la barra para confirmación visual
+      document.getElementById("fmtBg").value = styleToCopy.bg;
+      document.getElementById("fmtText").value = styleToCopy.c;
+
+      state.formatPainterStyle = styleToCopy;
+      document.body.classList.add("format-painter-mode");
+      e.currentTarget.classList.add("btn-painter-active");
+      notify(`🖌️ Formato copiado (Fondo: ${styleToCopy.bg}, Texto: ${styleToCopy.c}). Haz clic en la celda destino para aplicarlo.`, "info");
+    });
+
+    // Botón Centrar en la selección (sin combinar celdas)
+    document.getElementById("btnCenterAcross").addEventListener("click", () => {
+      if (!state.selectedRange || state.selectedRange.colKeys.length < 2) {
+        return notify("Arrastra el mouse sobre 2 o más celdas de la misma fila (o usa Clic + Shift+Clic) y luego presiona Centrar en selección.", "warn");
+      }
+      const { sheetName, rowKey, colKeys } = state.selectedRange;
+      const firstColKey = colKeys[0];
+      const sf = getSheetFormats(sheetName);
+      if (!sf.cells) sf.cells = {};
+      const existing = sf.cells[`${rowKey}_${firstColKey}`] || {};
+      existing.span = colKeys.length;
+      existing.a = "center";
+      sf.cells[`${rowKey}_${firstColKey}`] = existing;
+
+      clearRangeSelectionVisual();
+      state.selectedRange = null;
+      rerenderActiveTable();
+      persistCellFormats(sheetName);
+      notify(`Texto centrado en ${colKeys.length} celdas (${colKeys[0]}:${colKeys[colKeys.length - 1]}) sin combinar.`, "ok");
+    });
+
+    function compactCellFormats(rawFormats) {
+      const cleaned = {};
+      Object.keys(rawFormats || {}).forEach(sheet => {
+        const sf = rawFormats[sheet];
+        if (!sf) return;
+        const outSheet = {};
+        ["cells", "rows", "cols"].forEach(bucket => {
+          const obj = sf[bucket];
+          if (obj && Object.keys(obj).length > 0) outSheet[bucket] = obj;
+        });
+        if (Object.keys(outSheet).length > 0) cleaned[sheet] = outSheet;
+      });
+      return cleaned;
+    }
+
+    let fmtSaveTimer = null;
+    function persistCellFormats(sheetName) {
+      const compacted = compactCellFormats(state.cellFormats);
+      state.cellFormats = compacted;
+      localStorage.setItem("esce_cell_formats", JSON.stringify(compacted));
+      notify(`Formato aplicado al instante. Guardando en 'formatos_despacho_esce.json' (Drive)...`, "info");
+      clearTimeout(fmtSaveTimer);
+      fmtSaveTimer = setTimeout(async () => {
+        try {
+          await postAppsScript({ action: "saveCellFormats", value: compacted, hoja: sheetName });
+          notify(`Formato guardado en 'formatos_despacho_esce.json' (${sheetName}).`, "ok");
+        } catch (err) {
+          notify("Formato aplicado localmente. Error al sincronizar JSON en Drive: " + err.message, "warn");
+        }
+      }, 600);
+    }
+
+    document.getElementById("btnApplyFmt").addEventListener("click", async () => {
+      if (!state.selectedCell) return notify("Primero haz clic sobre una celda de la tabla para dar formato.", "warn");
+      const { sheetName, rowKey, colKey } = state.selectedCell;
+      const scope = document.getElementById("fmtScope").value;
+      const fmt = { bg: document.getElementById("fmtBg").value };
+      const txtCol = document.getElementById("fmtText").value;
+      if (txtCol && txtCol.toLowerCase() !== "#0f172a") fmt.c = txtCol;
+      if (state.fmtBold) fmt.b = 1;
+      if (state.fmtItalic) fmt.i = 1;
+      if (state.fmtUnderline) fmt.u = 1;
+      if (state.fmtAlign) fmt.a = state.fmtAlign;
+
+      const sf = getSheetFormats(sheetName);
+      if (!sf.cells) sf.cells = {};
+      if (!sf.rows) sf.rows = {};
+      if (!sf.cols) sf.cols = {};
+
+      if (scope === "cell" && state.selectedRange && state.selectedRange.sheetName === sheetName) {
+        state.selectedRange.colKeys.forEach(ck => {
+          sf.cells[`${state.selectedRange.rowKey}_${ck}`] = Object.assign({}, fmt);
+        });
+      } else if (scope === "cell") {
+        sf.cells[`${rowKey}_${colKey}`] = fmt;
+      } else if (scope === "row") {
+        sf.rows[rowKey] = fmt;
+      } else if (scope === "col") {
+        sf.cols[colKey] = fmt;
+      }
+
+      rerenderActiveTable();
+      persistCellFormats(sheetName);
+    });
+
+    document.getElementById("btnClearFmt").addEventListener("click", async () => {
+      if (!state.selectedCell) return notify("Selecciona una celda para quitar su formato.", "warn");
+      const { sheetName, rowKey, colKey } = state.selectedCell;
+      const scope = document.getElementById("fmtScope").value;
+      const sf = getSheetFormats(sheetName);
+      if (scope === "cell" && sf.cells) delete sf.cells[`${rowKey}_${colKey}`];
+      else if (scope === "row" && sf.rows) delete sf.rows[rowKey];
+      else if (scope === "col" && sf.cols) delete sf.cols[colKey];
+
+      rerenderActiveTable();
+      persistCellFormats(sheetName);
+    });
+
+    function rerenderActiveTable() {
+      if (state.activePanelId === "sheet-esce") renderDespachoTable("Despacho-ESCE");
+      else if (state.activePanelId === "sheet-gc") renderDespachoTable("Despacho-GC");
+      else if (state.activePanelId === "sheet-bdtipos") renderBdTipos();
+      else if (state.activePanelId === "sheet-metas") buildMetas(false);
+      else if (state.activePanelId === "sheet-anexo1") renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1");
+      else if (state.activePanelId === "sheet-anexo") renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo");
+      else if (state.activePanelId === "sheet-anexsec") renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec");
+    }
+
+    // ==========================================
+    // CONFIGURACIÓN VISUAL GENERAL
+    // ==========================================
+    function applyVisualConfig(cfg) {
+      if (!cfg) return;
+      const fontSize = cfg.fontSize || "13px";
+      const density = cfg.density || "6px";
+      const headerBg = cfg.headerBg || "#ffff00";
+      const zebra = cfg.zebra !== false;
+      const wrap = !!cfg.wrap;
+
+      document.documentElement.style.setProperty("--tbl-font-size", fontSize);
+      document.documentElement.style.setProperty("--tbl-cell-pad", density);
+      document.documentElement.style.setProperty("--tbl-header-bg", headerBg);
+
+      document.getElementById("cfgFontSize").value = fontSize;
+      document.getElementById("cfgDensity").value = density;
+      document.getElementById("cfgHeaderBg").value = headerBg;
+      document.getElementById("cfgZebra").checked = zebra;
+      document.getElementById("cfgWrap").checked = wrap;
+
+      document.querySelectorAll("table.excel-table").forEach(t => {
+        t.classList.toggle("zebra", zebra);
+        t.classList.toggle("wrap-text", wrap);
+      });
+      document.querySelectorAll("table.anexo-raw-table").forEach(t => t.classList.toggle("wrap-text", wrap));
+    }
+
+    function readVisualConfig() {
+      return {
+        fontSize: document.getElementById("cfgFontSize").value,
+        density: document.getElementById("cfgDensity").value,
+        headerBg: document.getElementById("cfgHeaderBg").value,
+        zebra: document.getElementById("cfgZebra").checked,
+        wrap: document.getElementById("cfgWrap").checked
+      };
+    }
+
+    ["cfgFontSize", "cfgDensity", "cfgHeaderBg", "cfgZebra", "cfgWrap"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        const vc = readVisualConfig();
+        applyVisualConfig(vc);
+        localStorage.setItem("esce_visual_cfg", JSON.stringify(vc));
+      });
+    });
+
+    document.getElementById("btnSaveVisualCfg").addEventListener("click", async () => {
+      const vc = readVisualConfig();
+      localStorage.setItem("esce_visual_cfg", JSON.stringify(vc));
+      notify("Guardando estilo general en segundo plano...", "info");
+      try {
+        await postAppsScript({ action: "saveConfig", key: "visual_style", value: vc, hoja: "GLOBAL" });
+        notify("Estilo general guardado en la hoja 'configuracion'.", "ok");
+      } catch (err) {
+        notify("Estilo guardado localmente. Error en Apps Script: " + err.message, "warn");
+      }
+    });
+
+    // ==========================================
+    // PESTAÑAS MOVIBLES + HABILITAR/DESHABILITAR FORMULARIO
+    // ==========================================
+    const tabsListEl = document.getElementById("tabsList");
+    let draggedTab = null;
+
+    function getCurrentTabOrder() {
+      return Array.from(tabsListEl.querySelectorAll(".sheet-tab")).map(t => t.dataset.sheet);
+    }
+
+    function applySavedTabOrder(orderArray) {
+      if (!Array.isArray(orderArray) || !orderArray.length) return;
+      orderArray.forEach(sheetId => {
+        const el = tabsListEl.querySelector(`.sheet-tab[data-sheet="${sheetId}"]`);
+        if (el) tabsListEl.appendChild(el);
+      });
+    }
+
+    async function persistTabOrder(showLoader = false) {
+      const order = getCurrentTabOrder();
+      localStorage.setItem("esce_tab_order", JSON.stringify(order));
+      if (showLoader) showLoading("Guardando orden de hojas...", "Actualizando hoja configuracion");
+      try {
+        await postAppsScript({ action: "saveConfig", key: "tab_order", value: order, hoja: "GLOBAL" });
+        notify("Orden de hojas guardado en la hoja 'configuracion'.", "ok");
+      } catch (err) {
+        notify("Orden guardado localmente. Error en Apps Script: " + err.message, "warn");
+      } finally {
+        if (showLoader) hideLoading();
+      }
+    }
+
+    function bindTabEvents() {
+      tabsListEl.querySelectorAll(".sheet-tab").forEach(tab => {
+        tab.onclick = () => switchTab(tab.dataset.sheet);
+        tab.ondragstart = () => { draggedTab = tab; tab.classList.add("dragging"); };
+        tab.ondragend = () => {
+          tab.classList.remove("dragging");
+          tabsListEl.querySelectorAll(".sheet-tab").forEach(t => t.classList.remove("drag-over"));
+          draggedTab = null;
+        };
+        tab.ondragover = (e) => { e.preventDefault(); if (draggedTab && draggedTab !== tab) tab.classList.add("drag-over"); };
+        tab.ondragleave = () => tab.classList.remove("drag-over");
+        tab.ondrop = (e) => {
+          e.preventDefault();
+          tab.classList.remove("drag-over");
+          if (draggedTab && draggedTab !== tab) {
+            const rect = tab.getBoundingClientRect();
+            const after = (e.clientX - rect.left) > rect.width / 2;
+            if (after) tabsListEl.insertBefore(draggedTab, tab.nextSibling);
+            else tabsListEl.insertBefore(draggedTab, tab);
+            persistTabOrder(false);
+          }
+        };
+      });
+    }
+    document.getElementById("btnSaveTabOrder").addEventListener("click", () => persistTabOrder(true));
+
+    function switchTab(sheetId) {
+      state.activePanelId = sheetId;
+      document.querySelectorAll(".sheet-tab").forEach(t => t.classList.toggle("active", t.dataset.sheet === sheetId));
+      document.querySelectorAll(".sheet-panel").forEach(p => p.classList.toggle("active", p.id === sheetId));
+
+      const isDespacho = (sheetId === "sheet-esce" || sheetId === "sheet-gc");
+      btnAbrirFormEl.disabled = !isDespacho || state.isBackupMode;
+      btnAbrirFormEl.title = isDespacho
+        ? `Abrir formulario para ${sheetId === "sheet-gc" ? "Despacho-GC" : "Despacho-ESCE"}`
+        : "El formulario solo está disponible en Despacho-ESCE y Despacho-GC";
+
+      if (sheetId === "sheet-esce") {
+        state.activeSheet = "Despacho-ESCE";
+        if (!state.renderedTabs["sheet-esce"]) { renderDespachoTable("Despacho-ESCE"); state.renderedTabs["sheet-esce"] = true; }
+      }
+      if (sheetId === "sheet-gc") {
+        state.activeSheet = "Despacho-GC";
+        if (!state.renderedTabs["sheet-gc"]) { renderDespachoTable("Despacho-GC"); state.renderedTabs["sheet-gc"] = true; }
+      }
+      if (sheetId === "sheet-calendario") { renderCalendar(); state.renderedTabs["sheet-calendario"] = true; }
+      if (sheetId === "sheet-bdtipos" && !state.renderedTabs["sheet-bdtipos"]) { renderBdTipos(); state.renderedTabs["sheet-bdtipos"] = true; }
+      if (sheetId === "sheet-metas" && !state.renderedTabs["sheet-metas"]) { buildMetas(false); state.renderedTabs["sheet-metas"] = true; }
+      if (sheetId === "sheet-anexo1" && !state.renderedTabs["sheet-anexo1"]) { renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1"); state.renderedTabs["sheet-anexo1"] = true; }
+      if (sheetId === "sheet-anexo" && !state.renderedTabs["sheet-anexo"]) { renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo"); state.renderedTabs["sheet-anexo"] = true; }
+      if (sheetId === "sheet-anexsec" && !state.renderedTabs["sheet-anexsec"]) { renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec"); state.renderedTabs["sheet-anexsec"] = true; }
+      updateBottomRecordCounter();
+    }
+
+    // ==========================================
+    // FILTROS Y ORDENAMIENTO DE TABLAS
+    // ==========================================
+    function populateTableFilterDropdowns(sheetName) {
+      const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+      const prefix = sheetName === "Despacho-GC" ? "fGc" : "fEsce";
+      const fill = (id, label, field) => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        const vals = Array.from(new Set(list.map(r => String(r[field] || "").trim()).filter(Boolean))).sort();
+        sel.innerHTML = `<option value="">${label}: Todos</option>` + vals.map(v => `<option value="${v}">${v}</option>`).join("");
+        sel.value = cur;
+      };
+      fill(prefix + "Tipo", "Tipo", "tipo");
+      fill(prefix + "Situacion", "Situación", "situacion");
+      fill(prefix + "Proc", "Procedencia", "procedencia");
+    }
+
+    function getFilteredSortedList(sheetName) {
+      const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+      const prefix = sheetName === "Despacho-GC" ? "fGc" : "fEsce";
+      const q = document.getElementById(sheetName === "Despacho-GC" ? "searchGc" : "searchEsce").value.trim().toLowerCase();
+      const fTipo = document.getElementById(prefix + "Tipo").value;
+      const fSit = document.getElementById(prefix + "Situacion").value;
+      const fProc = document.getElementById(prefix + "Proc").value;
+
+      let res = list.map((r, origIdx) => ({ r, origIdx })).filter(({ r }) => {
+        if (sheetName === "Despacho-ESCE" && state.dateFilter) {
+          const dp = parseDateParts(r.fFin);
+          if (!dp || (dp.dot !== state.dateFilter.dot && dp.slash !== state.dateFilter.slash)) return false;
+        }
+        if (fTipo && String(r.tipo || "") !== fTipo) return false;
+        if (fSit && String(r.situacion || "") !== fSit) return false;
+        if (fProc && String(r.procedencia || "") !== fProc) return false;
+        if (q) {
+          if (!r._search) r._search = Object.values(r).join(" ").toLowerCase();
+          if (!r._search.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const s = state.sort[sheetName];
+      if (s && s.col) {
+        res.sort((a, b) => {
+          let va = a.r[s.col] ?? "";
+          let vb = b.r[s.col] ?? "";
+          if (s.col === "item") return ((Number(va) || 0) - (Number(vb) || 0)) * s.dir;
+          return String(va).localeCompare(String(vb), "es", { numeric: true }) * s.dir;
+        });
+      }
+      return res;
+    }
+
+    function changePage(sheetName, dir) {
+      const total = state.filteredCache[sheetName].length;
+      const size = state.pageSize[sheetName] || 100;
+      const totalPages = Math.max(1, Math.ceil(total / size));
+      let p = state.page[sheetName] || 1;
+      if (dir === "first") p = 1;
+      else if (dir === "prev") p = Math.max(1, p - 1);
+      else if (dir === "next") p = Math.min(totalPages, p + 1);
+      else if (dir === "last") p = totalPages;
+      state.page[sheetName] = p;
+      renderDespachoTable(sheetName, false);
+    }
+
+    function applySavedPageSizes(psObj) {
+      if (!psObj || typeof psObj !== "object") return;
+      if (psObj["Despacho-ESCE"]) {
+        state.pageSize["Despacho-ESCE"] = parseInt(psObj["Despacho-ESCE"], 10) || 100;
+        const selE = document.getElementById("pageSizeEsce");
+        if (selE) selE.value = String(state.pageSize["Despacho-ESCE"]);
+      }
+      if (psObj["Despacho-GC"]) {
+        state.pageSize["Despacho-GC"] = parseInt(psObj["Despacho-GC"], 10) || 100;
+        const selG = document.getElementById("pageSizeGc");
+        if (selG) selG.value = String(state.pageSize["Despacho-GC"]);
+      }
+    }
+
+    function changePageSize(sheetName, newSize) {
+      state.pageSize[sheetName] = parseInt(newSize, 10) || 100;
+      state.page[sheetName] = 1;
+      renderDespachoTable(sheetName, false);
+      localStorage.setItem("esce_page_sizes", JSON.stringify(state.pageSize));
+      postAppsScript({ action: "saveConfig", key: "page_sizes", value: state.pageSize, hoja: sheetName })
+        .then(() => notify(`Filas por página (${state.pageSize[sheetName]}) guardado en 'configuracion'.`, "ok"))
+        .catch(() => {});
+    }
+
+    function bindDelegatedTableClicks(tbodyId, sheetName) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.addEventListener("click", (e) => {
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td)) return;
+        const tr = td.parentElement;
+        const rowKey = tr.dataset.rowKey;
+        const origIdx = Number(tr.dataset.origIdx);
+        const visPos = Number(tr.dataset.visPos);
+        const colKey = td.dataset.colKey;
+
+        if (colKey === "item") {
+          const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+          state.activeSheet = sheetName;
+          openFormWithRecord(list[origIdx], origIdx);
+        } else {
+          selectCellForFormat(td, sheetName, rowKey, colKey, visPos, e);
+        }
+      });
+    }
+    bindDelegatedTableClicks("tbodyEsce", "Despacho-ESCE");
+    bindDelegatedTableClicks("tbodyGc", "Despacho-GC");
+
+    function renderDespachoTable(sheetName, recalc = true) {
+      const tbody = document.getElementById(sheetName === "Despacho-GC" ? "tbodyGc" : "tbodyEsce");
+      if (recalc) {
+        state.filteredCache[sheetName] = getFilteredSortedList(sheetName);
+      }
+      const allRows = state.filteredCache[sheetName];
+      const size = state.pageSize[sheetName] || 100;
+      const totalPages = Math.max(1, Math.ceil(allRows.length / size));
+      if (state.page[sheetName] > totalPages) state.page[sheetName] = totalPages;
+      const currentPage = state.page[sheetName] || 1;
+      const start = (currentPage - 1) * size;
+      const pageRows = allRows.slice(start, start + size);
+
+      const frag = document.createDocumentFragment();
+      pageRows.forEach(({ r, origIdx }, idxInPage) => {
+        const tr = document.createElement("tr");
+        const rowKey = String(r.item);
+        tr.dataset.rowKey = rowKey;
+        tr.dataset.origIdx = origIdx;
+        tr.dataset.visPos = start + idxInPage + 1;
+
+        DESPACHO_COLS.forEach((colKey, cIdx) => {
+          const td = document.createElement("td");
+          td.dataset.colKey = colKey;
+          const txt = String(r[colKey] ?? "");
+          td.textContent = txt;
+          if (cIdx === 0) {
+            td.classList.add("col-a");
+            td.title = "Clic para abrir en el formulario";
+          } else if (cIdx === 12) {
+            td.classList.add("col-m");
+          }
+          const hasText = txt.trim() !== "";
+          const nextColKey = DESPACHO_COLS[cIdx + 1];
+          const nextEmpty = nextColKey ? String(r[nextColKey] ?? "").trim() === "" : false;
+          if (hasText) {
+            td.classList.add("cell-has-text");
+            if (nextEmpty) td.classList.add("can-overflow");
+          } else {
+            td.classList.add("cell-empty");
+          }
+          const fmt = computeCellStyle(sheetName, rowKey, colKey);
+          if (fmt) applyInlineFormatToTd(td, fmt, sheetName === "Despacho-GC" ? "tableGc" : "tableEsce", cIdx);
+          tr.appendChild(td);
+        });
+        frag.appendChild(tr);
+      });
+
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+
+      const pagInfo = document.getElementById(sheetName === "Despacho-GC" ? "pagInfoGc" : "pagInfoEsce");
+      if (pagInfo) pagInfo.textContent = `Página ${currentPage} de ${totalPages}`;
+
+      const chip = document.getElementById("activeFilterChip");
+      chip.textContent = state.dateFilter ? `Filtro Calendario (Col M): ${state.dateFilter.slash}` : "";
+      updateBottomRecordCounter();
+    }
+
+    function debounce(fn, ms = 220) {
+      let timer;
+      return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+    }
+    const debouncedEsce = debounce(() => { state.page["Despacho-ESCE"] = 1; renderDespachoTable("Despacho-ESCE"); }, 220);
+    const debouncedGc = debounce(() => { state.page["Despacho-GC"] = 1; renderDespachoTable("Despacho-GC"); }, 220);
+
+    document.getElementById("searchEsce").addEventListener("input", debouncedEsce);
+    ["fEsceTipo", "fEsceSituacion", "fEsceProc"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => { state.page["Despacho-ESCE"] = 1; renderDespachoTable("Despacho-ESCE"); });
+    });
+    document.getElementById("searchGc").addEventListener("input", debouncedGc);
+    ["fGcTipo", "fGcSituacion", "fGcProc"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => { state.page["Despacho-GC"] = 1; renderDespachoTable("Despacho-GC"); });
+    });
+
+    function bindSortHeaders(tableId, sheetName) {
+      document.querySelectorAll(`#${tableId} thead th[data-col]`).forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.dataset.col;
+          const cur = state.sort[sheetName];
+          if (cur.col === col) cur.dir *= -1;
+          else { cur.col = col; cur.dir = 1; }
+          renderDespachoTable(sheetName);
+        });
+      });
+    }
+    bindSortHeaders("tableEsce", "Despacho-ESCE");
+    bindSortHeaders("tableGc", "Despacho-GC");
+
+    document.getElementById("btnClearAllFilters").addEventListener("click", () => {
+      state.dateFilter = null;
+      ["searchEsce","fEsceTipo","fEsceSituacion","fEsceProc","searchGc","fGcTipo","fGcSituacion","fGcProc"]
+        .forEach(id => document.getElementById(id).value = "");
+      renderDespachoTable("Despacho-ESCE");
+      renderDespachoTable("Despacho-GC");
+      notify("Todos los filtros limpiados.", "info");
+    });
+
+    // ==========================================
+    // BD_TIPOS + SELECTBOXES + BUSCADOR REMITENTE
+    // ==========================================
+    const filterTipoEl = document.getElementById("filterTipoGrupo");
+    document.getElementById("tbodyBdTipos").addEventListener("click", (e) => {
+      const td = e.target.closest("td");
+      if (!td) return;
+      const tr = td.parentElement;
+      selectCellForFormat(td, "bd_tipos", tr.dataset.rowKey, td.dataset.colKey, Number(tr.dataset.visPos), e);
+    });
+
+    function renderBdTipos() {
+      const selectedCat = filterTipoEl.value;
+      const tbody = document.getElementById("tbodyBdTipos");
+      const filtered = selectedCat === "TODOS"
+        ? state.bdTipos
+        : state.bdTipos.filter(row => String(row.tipo || "").toUpperCase() === selectedCat);
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((row, visIdx) => {
+        const tr = document.createElement("tr");
+        const rowKey = String(row.codigo);
+        tr.dataset.rowKey = rowKey;
+        tr.dataset.visPos = visIdx + 1;
+        ["codigo", "tipo", "detalle"].forEach((colKey, idx) => {
+          const td = document.createElement("td");
+          td.dataset.colKey = colKey;
+          td.textContent = row[colKey] ?? "";
+          if (idx === 0) { td.style.fontWeight = "700"; td.style.textAlign = "center"; }
+          const fmt = computeCellStyle("bd_tipos", rowKey, colKey);
+          if (fmt) applyInlineFormatToTd(td, fmt);
+          tr.appendChild(td);
+        });
+        frag.appendChild(tr);
+      });
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+      updateBottomRecordCounter();
+    }
+    filterTipoEl.addEventListener("change", renderBdTipos);
+
+    function getBdValues(tipo) {
+      return Array.from(new Set(
+        state.bdTipos
+          .filter(x => String(x.tipo || "").toUpperCase() === tipo)
+          .map(x => String(x.detalle || "").trim().toUpperCase())
+          .filter(Boolean)
+      )).sort();
+    }
+
+    function populateAllSelects() {
+      SELECT_FIELDS.forEach(m => {
+        const sel = document.getElementById(m.selectId);
+        if (!sel) return;
+        const prevVal = sel.value;
+        sel.innerHTML = "";
+
+        const optEmpty = document.createElement("option");
+        optEmpty.value = "";
+        optEmpty.textContent = "-- Seleccione --";
+        sel.appendChild(optEmpty);
+
+        let items = getBdValues(m.tipo);
+
+        if (m.tipo === "TIPO") {
+          PRIORITY_DOCS.forEach(doc => {
+            const o = document.createElement("option"); o.value = doc; o.textContent = doc; sel.appendChild(o);
+          });
+          const sep = document.createElement("option"); sep.disabled = true; sep.textContent = "──────────────────"; sel.appendChild(sep);
+          items.filter(v => !PRIORITY_DOCS.includes(v)).forEach(det => {
+            const o = document.createElement("option"); o.value = det; o.textContent = det; sel.appendChild(o);
+          });
+        } else if (m.tipo === "ATENDIDO_POR") {
+          PRIORITY_DOCS.forEach(doc => {
+            const o = document.createElement("option"); o.value = doc; o.textContent = doc; sel.appendChild(o);
+          });
+          const sep = document.createElement("option"); sep.disabled = true; sep.textContent = "──────────────────"; sel.appendChild(sep);
+          items.filter(v => !isDocPrefixItem(v)).forEach(det => {
+            const o = document.createElement("option"); o.value = det; o.textContent = det; sel.appendChild(o);
+          });
+        } else {
+          items.forEach(det => {
+            const o = document.createElement("option"); o.value = det; o.textContent = det; sel.appendChild(o);
+          });
+        }
+
+        const optNew = document.createElement("option");
+        optNew.value = "__NEW__";
+        optNew.textContent = "+ Agregar nuevo a bd_tipos...";
+        sel.appendChild(optNew);
+
+        if (prevVal && prevVal !== "__NEW__") setSelectValue(m.selectId, prevVal);
+      });
+    }
+
+    function setSelectValue(selectId, value) {
+      const sel = document.getElementById(selectId);
+      const clean = String(value || "").replace(/\s+/g, " ").trim().toUpperCase();
+      if (!clean) { sel.value = ""; return; }
+      const exists = Array.from(sel.options).some(o => o.value === clean);
+      if (!exists) {
+        const opt = document.createElement("option");
+        opt.value = clean; opt.textContent = clean;
+        sel.insertBefore(opt, sel.lastElementChild);
+      }
+      sel.value = clean;
+    }
+
+    function updateAtendidoNumberBox() {
+      const val = ateSelectEl.value;
+      if (PRIORITY_DOCS.includes(val)) {
+        ateNumRowEl.classList.add("visible");
+        ateNumLabelEl.textContent = `N° ${val}`;
+        ateNumInputEl.required = true;
+      } else {
+        ateNumRowEl.classList.remove("visible");
+        ateNumInputEl.value = "";
+        ateNumInputEl.required = false;
+      }
+    }
+
+    function applyProcesoLockState() {
+      // En Despacho-GC nunca se bloquea ni se muestra el check
+      if (state.activeSheet === "Despacho-GC") {
+        chkProcesoEl.style.display = "none";
+        selProcesoEl.disabled = false;
+        return;
+      }
+      chkProcesoEl.style.display = "inline-block";
+      if (!chkProcesoEl.checked) {
+        setSelectValue("txtProceso", "CON COPIA A DESPACHO GC");
+        selProcesoEl.disabled = true;
+      } else {
+        selProcesoEl.disabled = false;
+        if (selProcesoEl.value === "CON COPIA A DESPACHO GC") selProcesoEl.value = "";
+      }
+    }
+    chkProcesoEl.addEventListener("change", applyProcesoLockState);
+
+    function renderRemitenteOptions(query = "") {
+      const q = query.trim().toUpperCase();
+      const all = getBdValues("REMITENTE");
+      const matches = q ? all.filter(x => x.includes(q)) : all;
+
+      remListEl.innerHTML = "";
+      matches.slice(0, 60).forEach(val => {
+        const div = document.createElement("div");
+        div.className = "searchable-item";
+        div.textContent = val;
+        div.onmousedown = () => { remSearchEl.value = val; remListEl.classList.remove("open"); };
+        remListEl.appendChild(div);
+      });
+
+      if (q && !all.includes(q)) {
+        const addDiv = document.createElement("div");
+        addDiv.className = "searchable-item add-new";
+        addDiv.textContent = `+ Agregar "${q}" a bd_tipos (REMITENTE)`;
+        addDiv.onmousedown = async () => {
+          remSearchEl.value = q;
+          remListEl.classList.remove("open");
+          showLoading("Guardando remitente...", q);
+          try {
+            const res = await postAppsScript({ action: "addBdTipo", tipo: "REMITENTE", detalle: q });
+            if (res.ok && Array.isArray(res.bdTipos)) state.bdTipos = res.bdTipos;
+            renderBdTipos();
+            notify(`Remitente "${q}" agregado a bd_tipos.`, "ok");
+          } catch (err) {
+            notify("Error al agregar remitente: " + err.message, "warn");
+          } finally {
+            hideLoading();
+          }
+        };
+        remListEl.appendChild(addDiv);
+      }
+      remListEl.classList.add("open");
+    }
+
+    remSearchEl.addEventListener("focus", () => renderRemitenteOptions(remSearchEl.value));
+    remSearchEl.addEventListener("input", () => renderRemitenteOptions(remSearchEl.value));
+    remSearchEl.addEventListener("blur", () => setTimeout(() => remListEl.classList.remove("open"), 150));
+
+    SELECT_FIELDS.forEach(m => {
+      const sel = document.getElementById(m.selectId);
+      sel.addEventListener("change", async () => {
+        if (m.tipo === "ATENDIDO_POR") updateAtendidoNumberBox();
+        if (sel.value !== "__NEW__") return;
+
+        const nuevo = prompt(`Ingrese nuevo valor para ${m.tipo}:`);
+        const clean = String(nuevo || "").replace(/\s+/g, " ").trim().toUpperCase();
+        if (!clean) {
+          sel.value = "";
+          if (m.tipo === "ATENDIDO_POR") updateAtendidoNumberBox();
+          return;
+        }
+        showLoading("Guardando en bd_tipos...", `${m.tipo} → ${clean}`);
+        try {
+          const res = await postAppsScript({ action: "addBdTipo", tipo: m.tipo, detalle: clean });
+          if (res.ok && Array.isArray(res.bdTipos)) state.bdTipos = res.bdTipos;
+          renderBdTipos();
+          populateAllSelects();
+          setSelectValue(m.selectId, clean);
+          if (m.tipo === "ATENDIDO_POR") updateAtendidoNumberBox();
+          notify(`Agregado [${m.tipo} → ${clean}] en bd_tipos.`, "ok");
+        } catch (err) {
+          notify("Error al guardar en bd_tipos: " + err.message, "warn");
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+
+    // ==========================================
+    // FORMULARIO USERFORM
+    // ==========================================
+    function fillUserForm(r) {
+      const isGC = state.activeSheet === "Despacho-GC";
+      document.getElementById("ufTitle").textContent = isGC
+        ? "Despacho de Documentos GC"
+        : "Despacho de Documentos ESCE - Ana Maria Moreno";
+
+      document.getElementById("txtItem").value = r.item ?? "";
+      document.getElementById("txtFRegistro").value = toIsoDate(r.fRegistro);
+      document.getElementById("txtRegistro").value = r.registro ?? "";
+      setSelectValue("txtTipo", r.tipo);
+      document.getElementById("txtNumero").value = r.numero ?? "";
+      remSearchEl.value = String(r.remitente || "").trim().toUpperCase();
+
+      if (isGC) {
+        chkProcesoEl.style.display = "none";
+        chkProcesoEl.checked = true;
+        selProcesoEl.disabled = false;
+        setSelectValue("txtProceso", r.proceso);
+      } else {
+        chkProcesoEl.style.display = "inline-block";
+        const isCopia = String(r.proceso || "").trim().toUpperCase() === "CON COPIA A DESPACHO GC";
+        chkProcesoEl.checked = !isCopia;
+        applyProcesoLockState();
+        if (!isCopia) setSelectValue("txtProceso", r.proceso);
+      }
+
+      setSelectValue("txtSituacion", r.situacion);
+      setSelectValue("txtProcedencia", r.procedencia);
+      document.getElementById("txtObservacion").value = r.observacion ?? "";
+
+      const ateParts = splitDocValue(r.atendidoPor);
+      setSelectValue("txtAtendido", ateParts.base);
+      updateAtendidoNumberBox();
+      if (PRIORITY_DOCS.includes(ateParts.base)) ateNumInputEl.value = ateParts.rest;
+
+      document.getElementById("txtFInicio").value = toIsoDate(r.fInicio);
+      document.getElementById("txtFFin").value = toIsoDate(r.fFin);
+    }
+
+    function openFormWithRecord(r, idx) {
+      state.currentIndex = idx;
+      fillUserForm(r);
+      modalEl.classList.add("open");
+    }
+
+    btnAbrirFormEl.addEventListener("click", () => {
+      if (state.activePanelId !== "sheet-esce" && state.activePanelId !== "sheet-gc") return;
+      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
+      if (list.length) openFormWithRecord(list[0], 0);
+      else { fillUserForm({ item: 1 }); modalEl.classList.add("open"); }
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", () => modalEl.classList.remove("open"));
+
+    document.getElementById("btnNuevoReg").addEventListener("click", () => {
+      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
+      const maxItem = list.reduce((m, r) => Math.max(m, Number(r.item) || 0), 0);
+      const now = new Date();
+      const hoyIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+      fillUserForm({
+        item: maxItem + 1, fRegistro: hoyIso, registro: "", tipo: "", numero: "",
+        remitente: "", proceso: "", situacion: "", procedencia: "",
+        observacion: "", atendidoPor: "", fInicio: hoyIso, fFin: hoyIso
+      });
+    });
+
+    document.getElementById("btnClearForm").addEventListener("click", () => {
+      if (!confirm("¿Está seguro de limpiar todos los campos del formulario?")) return;
+      ["txtRegistro","txtNumero","txtObservacion","txtFInicio","txtFFin","txtAtendidoNumero","txtRemitenteSearch"]
+        .forEach(id => document.getElementById(id).value = "");
+      SELECT_FIELDS.forEach(m => document.getElementById(m.selectId).value = "");
+      chkProcesoEl.checked = true;
+      applyProcesoLockState();
+      updateAtendidoNumberBox();
+    });
+
+    function navRecord(pos) {
+      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
+      if (!list.length) return;
+      if (pos === "first") state.currentIndex = 0;
+      if (pos === "last") state.currentIndex = list.length - 1;
+      if (pos === "prev") state.currentIndex = Math.max(0, state.currentIndex - 1);
+      if (pos === "next") state.currentIndex = Math.min(list.length - 1, state.currentIndex + 1);
+      fillUserForm(list[state.currentIndex]);
+    }
+    document.getElementById("btnFirst").addEventListener("click", () => navRecord("first"));
+    document.getElementById("btnPrev").addEventListener("click", () => navRecord("prev"));
+    document.getElementById("btnNext").addEventListener("click", () => navRecord("next"));
+    document.getElementById("btnLast").addEventListener("click", () => navRecord("last"));
+
+    document.getElementById("ufForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const copyToGC = (state.activeSheet === "Despacho-ESCE" && !chkProcesoEl.checked);
+      const msgConfirm = copyToGC
+        ? "¿Está seguro de guardar este registro en Despacho-ESCE y generar automáticamente una copia en Despacho-GC?"
+        : `¿Está seguro de guardar este registro en ${state.activeSheet}?`;
+      if (!confirm(msgConfirm)) return;
+
+      let atendidoFinal = ateSelectEl.value;
+      if (PRIORITY_DOCS.includes(atendidoFinal)) {
+        const numExtra = ateNumInputEl.value.trim().toUpperCase();
+        atendidoFinal = numExtra ? `${atendidoFinal} ${numExtra}` : atendidoFinal;
+      }
+
+      const rec = {
+        item: Number(document.getElementById("txtItem").value),
+        fRegistro: toDotDate(document.getElementById("txtFRegistro").value),
+        registro: document.getElementById("txtRegistro").value.trim(),
+        tipo: document.getElementById("txtTipo").value,
+        numero: document.getElementById("txtNumero").value.trim(),
+        remitente: remSearchEl.value.trim().toUpperCase(),
+        proceso: (state.activeSheet === "Despacho-ESCE" && !chkProcesoEl.checked) ? "CON COPIA A DESPACHO GC" : selProcesoEl.value,
+        situacion: document.getElementById("txtSituacion").value,
+        procedencia: document.getElementById("txtProcedencia").value,
+        observacion: document.getElementById("txtObservacion").value.trim(),
+        atendidoPor: atendidoFinal,
+        fInicio: toDotDate(document.getElementById("txtFInicio").value),
+        fFin: toDotDate(document.getElementById("txtFFin").value)
+      };
+
+      showLoading("Guardando registro...", copyToGC ? "Guardando en ESCE y copiando a Despacho-GC..." : `Actualizando Ítem #${rec.item}`);
+      try {
+        const res = await postAppsScript({ action: "upsertRegistro", sheetName: state.activeSheet, data: rec, copyToGC });
+        const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
+        const idx = list.findIndex(x => Number(x.item) === Number(rec.item));
+        rec._search = Object.values(rec).join(" ").toLowerCase();
+        if (idx >= 0) list[idx] = rec;
+        else list.push(rec);
+
+        if (copyToGC && res.gcCopy && res.gcCopy.data) state.gc.push(res.gcCopy.data);
+
+        populateTableFilterDropdowns("Despacho-ESCE");
+        populateTableFilterDropdowns("Despacho-GC");
+        renderDespachoTable("Despacho-ESCE");
+        renderDespachoTable("Despacho-GC");
+        renderCalendar();
+        modalEl.classList.remove("open");
+
+        if (copyToGC && res.gcCopy && res.gcCopy.data) {
+          notify(`Registro #${rec.item} guardado en ESCE y copiado a Despacho-GC como Ítem #${res.gcCopy.data.item}.`, "ok");
+        } else {
+          notify(`Registro #${rec.item} guardado correctamente en ${state.activeSheet}.`, "ok");
+        }
+      } catch (err) {
+        notify("Error al guardar en Google Sheets: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // ==========================================
+    // EXPORTACIÓN EXCEL (.XLSX) RESPETANDO FORMATOS Y ANCHOS
+    // ==========================================
+    async function exportStyledExcel(sheetTitle, sheetKey, headers, colKeys, rowsObjs, fileName) {
+      if (typeof ExcelJS === "undefined") {
+        return notify("No se pudo cargar ExcelJS para exportar .xlsx.", "warn");
+      }
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Ing. Alfredo Guillermo Mendoza Condezo";
+      const ws = wb.addWorksheet(sheetTitle.substring(0, 31), { views: [{ state: "frozen", ySplit: 1 }] });
+
+      const headerRow = ws.addRow(headers);
+      headerRow.height = 24;
+      const hdrHex = (document.getElementById("cfgHeaderBg").value || "#ffff00").replace("#", "").toUpperCase();
+      headerRow.eachCell(cell => {
+        cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF000000" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + hdrHex } };
+        cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        cell.border = { top: { style: "medium" }, bottom: { style: "medium" }, left: { style: "thin" }, right: { style: "thin" } };
+      });
+
+      rowsObjs.forEach((obj, idx) => {
+        const vals = colKeys.map(k => obj[k] ?? "");
+        const rowKey = String(obj[colKeys[0]] ?? idx);
+        const row = ws.addRow(vals);
+        row.height = 20;
+        const isEven = idx % 2 === 1;
+
+        row.eachCell((cell, colNumber) => {
+          const colKey = colKeys[colNumber - 1];
+          const custom = computeCellStyle(sheetKey, rowKey, colKey);
+          const fontObj = { name: "Calibri", size: 10 };
+          if (custom && (custom.b || custom.bold)) fontObj.bold = true;
+          if (custom && (custom.i || custom.italic)) fontObj.italic = true;
+          const customColor = custom && (custom.c || custom.color);
+          if (customColor) fontObj.color = { argb: "FF" + customColor.replace("#", "").toUpperCase() };
+          cell.font = fontObj;
+
+          if (custom && custom.bg) {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + custom.bg.replace("#", "").toUpperCase() } };
+          } else if (isEven) {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+          }
+
+          cell.alignment = { vertical: "middle", horizontal: colNumber === 1 ? "center" : "left" };
+          cell.border = {
+            top: { style: "thin", color: { argb: "FFCBD5E1" } },
+            bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+            left: { style: "thin", color: { argb: "FFCBD5E1" } },
+            right: { style: "thin", color: { argb: "FFCBD5E1" } }
+          };
+        });
+      });
+
+      const savedW = state.colWidths[sheetKey];
+      ws.columns.forEach((col, i) => {
+        if (Array.isArray(savedW) && savedW[i]) {
+          col.width = Math.max(10, Math.round(savedW[i] / 7.2));
+        } else {
+          let maxLen = String(headers[i] || "").length + 4;
+          rowsObjs.forEach(o => {
+            const l = String(o[colKeys[i]] ?? "").length + 3;
+            if (l > maxLen) maxLen = l;
+          });
+          col.width = Math.min(Math.max(maxLen, 11), 42);
+        }
+      });
+
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } };
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName; a.click();
+      URL.revokeObjectURL(url);
+      notify(`Archivo Excel "${fileName}" exportado con formato y anchos personalizados.`, "ok");
+    }
+
+    document.getElementById("btnExportActiveXlsx").addEventListener("click", () => {
+      if (state.activePanelId === "sheet-esce") {
+        exportStyledExcel("Despacho-ESCE", "Despacho-ESCE", DESPACHO_HEADERS, DESPACHO_COLS, getFilteredSortedList("Despacho-ESCE").map(x => x.r), "Despacho-ESCE.xlsx");
+      } else if (state.activePanelId === "sheet-gc") {
+        exportStyledExcel("Despacho-GC", "Despacho-GC", DESPACHO_HEADERS, DESPACHO_COLS, getFilteredSortedList("Despacho-GC").map(x => x.r), "Despacho-GC.xlsx");
+      } else if (state.activePanelId === "sheet-bdtipos") {
+        exportStyledExcel("bd_tipos", "bd_tipos", ["codigo","tipo","detalle"], ["codigo","tipo","detalle"], state.bdTipos, "bd_tipos.xlsx");
+      } else if (state.activePanelId === "sheet-metas") {
+        exportStyledExcel("Metas Trimestral", "Metas", DESPACHO_HEADERS, DESPACHO_COLS, state.lastMetas, "Metas_Trimestral_ESCE.xlsx");
+      } else {
+        notify("Cambia a una hoja de tabla para exportar a Excel.", "warn");
+      }
+    });
+
+    document.getElementById("btnExportMetasXlsx").addEventListener("click", () => {
+      if (!state.lastMetas.length) return notify("Primero genera el informe trimestral.", "warn");
+      exportStyledExcel("Metas Trimestral", "Metas", DESPACHO_HEADERS, DESPACHO_COLS, state.lastMetas, "Metas_Trimestral_ESCE.xlsx");
+    });
+
+    // ==========================================
+    // CALENDARIO & METAS
+    // ==========================================
+    const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
+    const MONTHS_SHORT = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"];
+    const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+    let selectedCalMonths = new Set(); // Vacío = mostrar los 12 meses
+
+    function initCalendarMonthPills() {
+      const wrap = document.getElementById("calMonthPills");
+      wrap.innerHTML = "";
+      MONTHS_SHORT.forEach((lbl, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "month-pill";
+        btn.textContent = lbl;
+        btn.dataset.monthIdx = idx;
+        btn.addEventListener("click", () => {
+          if (selectedCalMonths.has(idx)) selectedCalMonths.delete(idx);
+          else selectedCalMonths.add(idx);
+          btn.classList.toggle("selected", selectedCalMonths.has(idx));
+          renderCalendar();
+        });
+        wrap.appendChild(btn);
+      });
+      document.getElementById("btnCalAllMonths").addEventListener("click", () => {
+        selectedCalMonths.clear();
+        wrap.querySelectorAll(".month-pill").forEach(b => b.classList.remove("selected"));
+        renderCalendar();
+      });
+    }
+    initCalendarMonthPills();
+
+    function renderCalendar() {
+      const year = parseInt(document.getElementById("calAnio").value, 10) || 2026;
+      const container = document.getElementById("calendarContainer");
+      container.innerHTML = "";
+      const currentMonthIdx = new Date().getMonth();
+      const dateCountMap = new Map();
+
+      state.esce.forEach(r => {
+        const dp = parseDateParts(r.fFin);
+        if (dp && dp.year === year) {
+          const k = `${dp.year}-${dp.month}-${dp.day}`;
+          dateCountMap.set(k, (dateCountMap.get(k) || 0) + 1);
+        }
+      });
+
+      const monthsToRender = selectedCalMonths.size > 0
+        ? Array.from(selectedCalMonths).sort((a, b) => a - b)
+        : [0,1,2,3,4,5,6,7,8,9,10,11];
+
+      container.classList.toggle("focused-months", selectedCalMonths.size > 0 && selectedCalMonths.size <= 6);
+
+      monthsToRender.forEach(m => {
+        const box = document.createElement("div");
+        box.className = "cal-month-box";
+        const header = document.createElement("div");
+        header.className = "cal-month-header" + (m === currentMonthIdx ? " current" : "");
+        let monthDocs = 0;
+        for (let d = 1; d <= 31; d++) monthDocs += (dateCountMap.get(`${year}-${m + 1}-${d}`) || 0);
+        header.innerHTML = `<span>${MONTHS[m]} ${year}</span><span style="font-size:0.68rem; color:#475569;">${monthDocs ? monthDocs + " doc(s)" : ""}</span>`;
+        box.appendChild(header);
+
+        const table = document.createElement("table");
+        table.className = "cal-table";
+        table.innerHTML = `<thead><tr>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead>`;
+        const tbody = document.createElement("tbody");
+
+        const firstDay = new Date(year, m, 1).getDay();
+        const totalDays = new Date(year, m + 1, 0).getDate();
+        let dayCounter = 1;
+
+        for (let row = 0; row < 6; row++) {
+          const tr = document.createElement("tr");
+          let rowHasDay = false;
+          for (let col = 0; col < 7; col++) {
+            const td = document.createElement("td");
+            if ((row === 0 && col < firstDay) || dayCounter > totalDays) td.textContent = "";
+            else {
+              const dNum = dayCounter++;
+              rowHasDay = true;
+              td.textContent = dNum;
+              const key = `${year}-${m + 1}-${dNum}`;
+              if (dateCountMap.has(key)) { td.classList.add("has-date"); td.title = `${dateCountMap.get(key)} documento(s) — Clic para filtrar Despacho-ESCE`; }
+              td.addEventListener("click", () => {
+                if (!td.classList.contains("has-date")) return notify("Selecciona una fecha con datos (amarillo).", "warn");
+                const dd = String(dNum).padStart(2, "0"), mm = String(m + 1).padStart(2, "0");
+                state.dateFilter = { dot: `${dd}.${mm}.${year}`, slash: `${dd}/${mm}/${year}` };
+                switchTab("sheet-esce");
+                renderDespachoTable("Despacho-ESCE");
+                notify(`Filtrando Despacho-ESCE por: ${state.dateFilter.slash}`, "ok");
+              });
+            }
+            tr.appendChild(td);
+          }
+          if (rowHasDay) tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        box.appendChild(table);
+        container.appendChild(box);
+      });
+      updateBottomRecordCounter();
+    }
+    document.getElementById("calAnio").addEventListener("change", renderCalendar);
+
+    function buildMetas(showMsg = true) {
+      const anio = parseInt(document.getElementById("metaAnio").value, 10) || 2026;
+      const ms = [
+        parseInt(document.getElementById("metaM1").value, 10),
+        parseInt(document.getElementById("metaM2").value, 10),
+        parseInt(document.getElementById("metaM3").value, 10)
+      ].filter(x => x >= 1 && x <= 12);
+      const canal = document.getElementById("metaCanal").value;
+      const periodos = ms.map(m => `${String(m).padStart(2, "0")}.${anio}`);
+      const canales = canal === "ALL" ? ["sedmail", "mpv", "correo"] : [canal.toLowerCase()];
+
+      const out = [];
+      periodos.forEach(p => {
+        canales.forEach(ch => {
+          state.esce.forEach(r => {
+            const dp = parseDateParts(r.fRegistro);
+            const proc = String(r.procedencia || "").toLowerCase();
+            if (dp && dp.ym === p && proc.includes(ch)) out.push(r);
+          });
+        });
+      });
+
+      state.lastMetas = out;
+      const tbody = document.getElementById("tbodyMetas");
+      tbody.innerHTML = "";
+      out.forEach((r, visIdx) => {
+        const tr = document.createElement("tr");
+        const rowKey = String(r.item);
+        DESPACHO_COLS.forEach(colKey => {
+          const td = document.createElement("td");
+          td.textContent = r[colKey] ?? "";
+          td.addEventListener("click", () => selectCellForFormat(td, "Metas", rowKey, colKey, visIdx + 1));
+          applyInlineFormatToTd(td, computeCellStyle("Metas", rowKey, colKey));
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      updateBottomRecordCounter();
+      if (showMsg) notify(`Informe trimestral generado (${periodos.join(", ")}): ${out.length} registro(s).`, "ok");
+    }
+    document.getElementById("btnGenerarMetas").addEventListener("click", () => buildMetas(true));
+
+    document.getElementById("btnAddBdTipo").addEventListener("click", async () => {
+      const tipo = filterTipoEl.value;
+      if (tipo === "TODOS") return notify("Selecciona una categoría específica antes de agregar.", "warn");
+      const detalle = document.getElementById("newTipoDetalle").value.replace(/\s+/g, " ").trim().toUpperCase();
+      if (!detalle) return notify("Ingresa un detalle para agregar a bd_tipos.", "warn");
+      showLoading("Guardando en bd_tipos...", `${tipo} → ${detalle}`);
+      try {
+        const res = await postAppsScript({ action: "addBdTipo", tipo, detalle });
+        if (res.ok && Array.isArray(res.bdTipos)) state.bdTipos = res.bdTipos;
+        document.getElementById("newTipoDetalle").value = "";
+        renderBdTipos();
+        populateAllSelects();
+        notify(`Agregado [${tipo} → ${detalle}] en bd_tipos.`, "ok");
+      } catch (err) {
+        notify("Error al agregar a bd_tipos: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("btnPushCalSheet").addEventListener("click", async () => {
+      const anio = parseInt(document.getElementById("calAnio").value, 10) || 2026;
+      showLoading("Generando hoja Calendario...", `Dibujando calendario ${anio} en Google Sheets`);
+      try {
+        const res = await postAppsScript({ action: "generarCalendario", anio });
+        notify(`Hoja Calendario ${anio} creada en Google Sheets (${res.fechasMarcadas ?? 0} fechas marcadas).`, "ok");
+      } catch (err) {
+        notify("Error al generar hoja Calendario: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("btnPushMetasSheet").addEventListener("click", async () => {
+      const anio = parseInt(document.getElementById("metaAnio").value, 10) || 2026;
+      const meses = [
+        parseInt(document.getElementById("metaM1").value, 10),
+        parseInt(document.getElementById("metaM2").value, 10),
+        parseInt(document.getElementById("metaM3").value, 10)
+      ];
+      showLoading("Generando hoja Metas...", "Consolidando informe trimestral en Google Sheets");
+      try {
+        const res = await postAppsScript({ action: "generarInformeTrimestral", anio, meses });
+        notify(`Hoja "${res.info?.sheetName || "Metas"}" creada en Google Sheets con ${res.info?.rows ?? 0} filas.`, "ok");
+      } catch (err) {
+        notify("Error al crear hoja Metas: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // ==========================================
+    // INICIALIZACIÓN
+    // ==========================================
+    async function initApp() {
+      bindTabEvents();
+      const localOrder = JSON.parse(localStorage.getItem("esce_tab_order") || "null");
+      if (localOrder) applySavedTabOrder(localOrder);
+      const localVisual = JSON.parse(localStorage.getItem("esce_visual_cfg") || "null");
+      if (localVisual) applyVisualConfig(localVisual);
+      const localWidths = JSON.parse(localStorage.getItem("esce_col_widths") || "null");
+      if (localWidths) state.colWidths = localWidths;
+      const localFmts = JSON.parse(localStorage.getItem("esce_cell_formats") || "null");
+      if (localFmts) state.cellFormats = localFmts;
+      const localPageSizes = JSON.parse(localStorage.getItem("esce_page_sizes") || "null");
+      if (localPageSizes) applySavedPageSizes(localPageSizes);
+
+      applyColWidths("tableEsce", "colgroupEsce", "Despacho-ESCE", DEFAULT_WIDTHS_DESPACHO);
+      applyColWidths("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
+      applyColWidths("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
+      applyColWidths("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+
+      bindColumnResizers("tableEsce", "colgroupEsce", "Despacho-ESCE", DEFAULT_WIDTHS_DESPACHO);
+      bindColumnResizers("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
+      bindColumnResizers("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
+      bindColumnResizers("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+
+      showLoading("Conectando con Google Sheets...", "Cargando Despacho-ESCE, Despacho-GC, bd_tipos y configuración");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?action=getAll");
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Respuesta inválida del servidor");
+
+        state.esce = Array.isArray(data.esce) ? data.esce : [];
+        state.gc = Array.isArray(data.gc) ? data.gc : [];
+        state.bdTipos = Array.isArray(data.bdTipos) ? data.bdTipos : [];
+        state.anexos = data.anexos || {};
+        state.config = data.config || {};
+
+        if (state.config.tab_order) {
+          applySavedTabOrder(state.config.tab_order);
+          localStorage.setItem("esce_tab_order", JSON.stringify(state.config.tab_order));
+        }
+        if (state.config.visual_style) {
+          applyVisualConfig(state.config.visual_style);
+          localStorage.setItem("esce_visual_cfg", JSON.stringify(state.config.visual_style));
+        }
+        if (state.config.col_widths) {
+          state.colWidths = state.config.col_widths;
+          localStorage.setItem("esce_col_widths", JSON.stringify(state.colWidths));
+          applyColWidths("tableEsce", "colgroupEsce", "Despacho-ESCE", DEFAULT_WIDTHS_DESPACHO);
+          applyColWidths("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
+          applyColWidths("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
+          applyColWidths("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+        }
+        if (data.cellFormats && typeof data.cellFormats === "object") {
+          state.cellFormats = data.cellFormats;
+          localStorage.setItem("esce_cell_formats", JSON.stringify(state.cellFormats));
+        } else if (state.config.cell_formats) {
+          state.cellFormats = state.config.cell_formats;
+          localStorage.setItem("esce_cell_formats", JSON.stringify(state.cellFormats));
+        }
+        if (state.config.page_sizes) {
+          applySavedPageSizes(state.config.page_sizes);
+          localStorage.setItem("esce_page_sizes", JSON.stringify(state.pageSize));
+        }
+
+        populateTableFilterDropdowns("Despacho-ESCE");
+        populateTableFilterDropdowns("Despacho-GC");
+        populateAllSelects();
+        state.filteredCache["Despacho-ESCE"] = getFilteredSortedList("Despacho-ESCE");
+        state.filteredCache["Despacho-GC"] = getFilteredSortedList("Despacho-GC");
+        renderDespachoTable("Despacho-ESCE", false);
+        state.renderedTabs["sheet-esce"] = true;
+        updateBottomRecordCounter();
+        notify(`Datos cargados en vivo: ${state.esce.length} en ESCE, ${state.gc.length} en GC y ${state.bdTipos.length} tipos.`, "ok");
+      } catch (err) {
+        notify("No se pudo conectar al iniciar con Apps Script: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+
+
+    // ==========================================
+    // EDITAR Y ELIMINAR REGISTROS EN TODAS LAS HOJAS
+    // ==========================================
+    document.getElementById("btnEditSelected").addEventListener("click", async () => {
+      const sel = state.selectedCell;
+      if (!sel) return notify("Haz clic primero en una celda del registro que deseas editar.", "warn");
+
+      if (sel.sheetName === "Despacho-ESCE" || sel.sheetName === "Despacho-GC") {
+        const list = sel.sheetName === "Despacho-GC" ? state.gc : state.esce;
+        const idx = list.findIndex(r => String(r.item) === sel.rowKey);
+        if (idx < 0) return notify("No se encontró el registro seleccionado.", "warn");
+        state.activeSheet = sel.sheetName;
+        openFormWithRecord(list[idx], idx);
+      } else if (sel.sheetName === "bd_tipos") {
+        const item = state.bdTipos.find(x => x.codigo === sel.rowKey);
+        if (!item) return notify("No se encontró el registro en bd_tipos.", "warn");
+        const nuevo = prompt(`Editar detalle de ${item.codigo} (${item.tipo}):`, item.detalle);
+        if (nuevo === null) return;
+        const clean = nuevo.replace(/\s+/g, " ").trim().toUpperCase();
+        if (!clean) return notify("El detalle no puede quedar vacío.", "warn");
+
+        showLoading("Actualizando bd_tipos...", `${item.codigo} → ${clean}`);
+        try {
+          const res = await postAppsScript({ action: "editBdTipo", codigo: item.codigo, nuevoDetalle: clean });
+          if (res.ok && Array.isArray(res.bdTipos)) state.bdTipos = res.bdTipos;
+          renderBdTipos();
+          populateAllSelects();
+          notify(`Registro ${item.codigo} actualizado a "${clean}".`, "ok");
+        } catch (err) {
+          notify("Error al editar en bd_tipos: " + err.message, "warn");
+        } finally {
+          hideLoading();
+        }
+      } else {
+        notify("La edición directa aplica en Despacho-ESCE, Despacho-GC y bd_tipos.", "warn");
+      }
+    });
+
+    document.getElementById("btnDeleteSelected").addEventListener("click", async () => {
+      const sel = state.selectedCell;
+      if (!sel) return notify("Haz clic primero en una celda del registro que deseas eliminar.", "warn");
+
+      if (sel.sheetName === "Despacho-ESCE" || sel.sheetName === "Despacho-GC") {
+        if (!confirm(`¿Eliminar el registro Ítem #${sel.rowKey} de ${sel.sheetName}?\n(No se alterarán los números de registro de los demás ítems).`)) return;
+        showLoading("Eliminando registro...", `${sel.sheetName} — Ítem #${sel.rowKey}`);
+        try {
+          await postAppsScript({ action: "deleteRegistro", sheetName: sel.sheetName, item: sel.rowKey });
+          if (sel.sheetName === "Despacho-GC") {
+            state.gc = state.gc.filter(r => String(r.item) !== sel.rowKey);
+          } else {
+            state.esce = state.esce.filter(r => String(r.item) !== sel.rowKey);
+          }
+          state.selectedCell = null;
+          populateTableFilterDropdowns(sel.sheetName);
+          renderDespachoTable(sel.sheetName);
+          renderCalendar();
+          notify(`Registro #${sel.rowKey} eliminado de ${sel.sheetName} sin alterar correlativos.`, "ok");
+        } catch (err) {
+          notify("Error al eliminar registro: " + err.message, "warn");
+        } finally {
+          hideLoading();
+        }
+      } else if (sel.sheetName === "bd_tipos") {
+        const item = state.bdTipos.find(x => x.codigo === sel.rowKey);
+        if (!item) return notify("No se encontró el registro en bd_tipos.", "warn");
+        if (!confirm(`¿Eliminar ${item.codigo} (${item.tipo}: ${item.detalle}) de bd_tipos?\nSe actualizará automáticamente el correlativo de ${item.tipo}.`)) return;
+        showLoading("Eliminando y renumerando bd_tipos...", `Actualizando correlativos de ${item.tipo}`);
+        try {
+          const res = await postAppsScript({ action: "deleteBdTipo", codigo: item.codigo });
+          if (res.ok && Array.isArray(res.bdTipos)) state.bdTipos = res.bdTipos;
+          state.selectedCell = null;
+          renderBdTipos();
+          populateAllSelects();
+          notify(`Eliminado ${item.codigo} y correlativos de ${item.tipo} actualizados.`, "ok");
+        } catch (err) {
+          notify("Error al eliminar en bd_tipos: " + err.message, "warn");
+        } finally {
+          hideLoading();
+        }
+      } else if (sel.sheetName === "Metas") {
+        if (!confirm(`¿Quitar el Ítem #${sel.rowKey} de la vista del informe trimestral?`)) return;
+        state.lastMetas = state.lastMetas.filter(r => String(r.item) !== sel.rowKey);
+        state.selectedCell = null;
+        buildMetas(false);
+        notify(`Ítem #${sel.rowKey} quitado del informe trimestral.`, "ok");
+      }
+    });
+
+    // ==========================================
+    // ATAJOS DE TECLADO: Alt + 1 hasta Alt + N (según orden actual de hojas)
+    // ==========================================
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && !e.ctrlKey && !e.shiftKey) {
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 9) {
+          const tabs = Array.from(tabsListEl.querySelectorAll(".sheet-tab"));
+          const targetTab = tabs[num - 1];
+          if (targetTab) {
+            e.preventDefault();
+            switchTab(targetTab.dataset.sheet);
+            notify(`Cambio rápido (Alt+${num}): ${targetTab.textContent.replace("⋮⋮", "").trim()}`, "info");
+          }
+        }
+      }
+    });
+
+
+    // ==========================================
+    // BACKUP ANUAL, CARGAR BACKUP Y RESTAURAR INFO ACTUAL
+    // ==========================================
+    const backupModalEl = document.getElementById("backupModal");
+    const backupBannerEl = document.getElementById("backupBanner");
+    const btnRestoreLiveEl = document.getElementById("btnRestoreLive");
+
+    function setBackupViewUI(isBackup, name = "") {
+      state.isBackupMode = isBackup;
+      state.backupName = name;
+      backupBannerEl.classList.toggle("show", isBackup);
+      btnRestoreLiveEl.style.display = isBackup ? "inline-flex" : "none";
+      if (isBackup) {
+        document.getElementById("backupBannerText").textContent =
+          `⚠️ VIENDO BACKUP: ${name} (Solo consulta — tu información actual está segura y sin cambios)`;
+      }
+      const isDesp = (state.activePanelId === "sheet-esce" || state.activePanelId === "sheet-gc");
+      btnAbrirFormEl.disabled = !isDesp || isBackup;
+      document.getElementById("btnEditSelected").disabled = isBackup;
+      document.getElementById("btnDeleteSelected").disabled = isBackup;
+      document.getElementById("btnMakeBackup").disabled = isBackup;
+    }
+
+    document.getElementById("btnCloseBackupModal").addEventListener("click", () => {
+      backupModalEl.classList.remove("open");
+    });
+
+    // 1) Hacer Backup del Año y dejar en cero
+    document.getElementById("btnMakeBackup").addEventListener("click", async () => {
+      if (state.isBackupMode) return notify("Primero vuelve a la información actual.", "warn");
+      const anioDef = new Date().getFullYear();
+      const anio = prompt("Ingrese el año para el Backup (se guardará en la carpeta 'Backup'):", String(anioDef));
+      if (!anio || !/^\d{4}$/.test(anio.trim())) return;
+
+      const clearData = confirm(
+        `Se creará una copia completa del Excel en la carpeta "Backup" con el año ${anio.trim()}.\n\n` +
+        `¿Deseas dejar en CERO las hojas Despacho-ESCE, Despacho-GC y Calendario para iniciar el nuevo año?\n` +
+        `(Aceptar = Hacer Backup y dejar en cero | Cancelar = Solo hacer Backup sin borrar)`
+      );
+      if (clearData) {
+        const doubleCheck = confirm(`CONFIRMACIÓN FINAL: Se respaldará todo en Backup_${anio.trim()} y luego se limpiarán los registros actuales de Despacho-ESCE y Despacho-GC. ¿Continuar?`);
+        if (!doubleCheck) return;
+      }
+
+      showLoading("Generando Backup del Año...", `Creando copia en carpeta Backup (${anio.trim()})...`);
+      try {
+        const res = await postAppsScript({ action: "createAnnualBackup", anio: anio.trim(), clearData });
+        if (!res.ok) throw new Error(res.error || "Error creando backup");
+        if (clearData) {
+          state.esce = [];
+          state.gc = [];
+          delete state.cellFormats["Despacho-ESCE"];
+          delete state.cellFormats["Despacho-GC"];
+          delete state.cellFormats["Metas"];
+          localStorage.setItem("esce_cell_formats", JSON.stringify(state.cellFormats));
+          state.page["Despacho-ESCE"] = 1;
+          state.page["Despacho-GC"] = 1;
+          populateTableFilterDropdowns("Despacho-ESCE");
+          populateTableFilterDropdowns("Despacho-GC");
+          renderDespachoTable("Despacho-ESCE");
+          renderDespachoTable("Despacho-GC");
+          renderCalendar();
+        }
+        notify(`Backup "${res.info.fileName}" creado en la carpeta "${res.info.folderName}".` + (clearData ? " Hojas reiniciadas en cero." : ""), "ok");
+      } catch (err) {
+        notify("Error al crear backup: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // 2) Cargar Backup (sin afectar info actual)
+    document.getElementById("btnLoadBackup").addEventListener("click", async () => {
+      showLoading("Buscando backups...", "Consultando carpeta 'Backup' en Google Drive");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?action=listBackups");
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "No se pudo listar backups");
+
+        const container = document.getElementById("backupListContainer");
+        container.innerHTML = "";
+        if (!data.backups || !data.backups.length) {
+          container.innerHTML = `<div style="padding:14px; text-align:center; color:#64748b; font-size:0.84rem;">No hay backups guardados todavía en la carpeta "Backup".</div>`;
+        } else {
+          data.backups.forEach(b => {
+            const row = document.createElement("div");
+            row.className = "backup-list-item";
+            row.innerHTML = `
+              <div>
+                <div style="font-weight:700; font-size:0.85rem; color:#0f172a;">${b.name}</div>
+                <div style="font-size:0.75rem; color:#64748b;">Creado: ${b.date}</div>
+              </div>
+              <button class="btn btn-primary btn-mini">Ver Backup</button>
+            `;
+            row.querySelector("button").addEventListener("click", () => loadSelectedBackup(b.id, b.name));
+            container.appendChild(row);
+          });
+        }
+        backupModalEl.classList.add("open");
+      } catch (err) {
+        notify("Error al listar backups: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    async function loadSelectedBackup(fileId, fileName) {
+      backupModalEl.classList.remove("open");
+      showLoading("Cargando Backup...", `Leyendo ${fileName} en modo consulta`);
+      try {
+        // Guardar copia en memoria de la información actual si aún no estamos en modo backup
+        if (!state.isBackupMode) {
+          state.liveSnapshot = {
+            esce: state.esce,
+            gc: state.gc,
+            bdTipos: state.bdTipos
+          };
+        }
+        const res = await fetch(APPS_SCRIPT_URL + `?action=loadBackup&fileId=${encodeURIComponent(fileId)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "No se pudo cargar el backup");
+
+        state.esce = Array.isArray(data.esce) ? data.esce : [];
+        state.gc = Array.isArray(data.gc) ? data.gc : [];
+        state.bdTipos = Array.isArray(data.bdTipos) ? data.bdTipos : [];
+        state.anexos = data.anexos || {};
+        state.page["Despacho-ESCE"] = 1;
+        state.page["Despacho-GC"] = 1;
+        state.renderedTabs = { "sheet-esce": false, "sheet-gc": false, "sheet-calendario": false, "sheet-bdtipos": false, "sheet-metas": false };
+
+        setBackupViewUI(true, data.backupName || fileName);
+        populateTableFilterDropdowns("Despacho-ESCE");
+        populateTableFilterDropdowns("Despacho-GC");
+        state.filteredCache["Despacho-ESCE"] = getFilteredSortedList("Despacho-ESCE");
+        state.filteredCache["Despacho-GC"] = getFilteredSortedList("Despacho-GC");
+        switchTab("sheet-esce");
+        renderDespachoTable("Despacho-ESCE", false);
+        notify(`Backup "${fileName}" cargado en modo consulta (${state.esce.length} registros en ESCE).`, "ok");
+      } catch (err) {
+        notify("Error al cargar backup: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // 3) Restaurar Información Actual
+    function restoreLiveInformation() {
+      if (!state.isBackupMode) return;
+      if (state.liveSnapshot) {
+        state.esce = state.liveSnapshot.esce;
+        state.gc = state.liveSnapshot.gc;
+        state.bdTipos = state.liveSnapshot.bdTipos;
+        state.liveSnapshot = null;
+      }
+      state.page["Despacho-ESCE"] = 1;
+      state.page["Despacho-GC"] = 1;
+      state.renderedTabs = { "sheet-esce": false, "sheet-gc": false, "sheet-calendario": false, "sheet-bdtipos": false, "sheet-metas": false };
+
+      setBackupViewUI(false, "");
+      populateTableFilterDropdowns("Despacho-ESCE");
+      populateTableFilterDropdowns("Despacho-GC");
+      populateAllSelects();
+      state.filteredCache["Despacho-ESCE"] = getFilteredSortedList("Despacho-ESCE");
+      state.filteredCache["Despacho-GC"] = getFilteredSortedList("Despacho-GC");
+      switchTab("sheet-esce");
+      renderDespachoTable("Despacho-ESCE", false);
+      notify("Información actual restaurada en pantalla.", "ok");
+    }
+
+    btnRestoreLiveEl.addEventListener("click", restoreLiveInformation);
+    document.getElementById("btnRestoreLiveBanner").addEventListener("click", restoreLiveInformation);
+
+
+    // ==========================================
+    // RENDERIZADO DE HOJAS ANEXO (Anexo 1, Anexo, ANEX - SEC) + BUSCADOR ANEXO / RUC
+    // ==========================================
+    const ANEXO_META_MAP = {
+      "Anexo 1":    { panelId: "sheet-anexo1",  tableId: "tableAnexo1",  colgroupId: "colgroupAnexo1",  theadId: "theadAnexo1",  tbodyId: "tbodyAnexo1",  wrapId: "wrapAnexo1",  modId: "modAnexo1",  filterId: "filterAnexo1" },
+      "Anexo":      { panelId: "sheet-anexo",   tableId: "tableAnexo",   colgroupId: "colgroupAnexo",   theadId: "theadAnexo",   tbodyId: "tbodyAnexo",   wrapId: "wrapAnexo",   modId: "modAnexo",   filterId: "filterAnexo" },
+      "ANEX - SEC": { panelId: "sheet-anexsec", tableId: "tableAnexSec", colgroupId: "colgroupAnexSec", theadId: "theadAnexSec", tbodyId: "tbodyAnexSec", wrapId: "wrapAnexSec", modId: "modAnexSec", filterId: "filterAnexSec" }
+    };
+
+    function colIndexToLetter(idx) {
+      let s = "", n = idx;
+      while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+      return s;
+    }
+
+    function renderAnexoSheet(sheetName, tbodyId, modBadgeId, filterInputId) {
+      const sheetObj = state.anexos[sheetName];
+      const meta = ANEXO_META_MAP[sheetName];
+      const tbody = document.getElementById(tbodyId);
+      const thead = document.getElementById(meta.theadId);
+      const badge = document.getElementById(modBadgeId);
+      const q = (document.getElementById(filterInputId).value || "").trim().toLowerCase();
+
+      if (badge) {
+        badge.textContent = `🕒 Última modificación: ${sheetObj && sheetObj.lastModified ? sheetObj.lastModified : "Sin registro"}`;
+      }
+
+      tbody.innerHTML = "";
+      if (!sheetObj || !sheetObj.exists || !Array.isArray(sheetObj.rows) || !sheetObj.rows.length) {
+        thead.innerHTML = "";
+        tbody.innerHTML = `<tr><td style="padding:14px; color:#64748b;">No se encontraron datos en la hoja "${sheetName}". Verifica que exista en tu Google Sheets.</td></tr>`;
+        return;
+      }
+
+      const rows = sheetObj.rows;
+      const numCols = rows[0].length;
+      const defaultWidths = getAnexoDefaultWidths(sheetName);
+
+      // Construir cabecera de columnas (A, B, C...) con tiradores de ancho solo una vez por hoja
+      if (!thead.dataset.built || Number(thead.dataset.cols) !== numCols) {
+        thead.innerHTML = `<tr>${Array.from({ length: numCols }, (_, i) => `<th>${colIndexToLetter(i)}<span class="col-resizer"></span></th>`).join("")}</tr>`;
+        thead.dataset.built = "1";
+        thead.dataset.cols = String(numCols);
+        applyColWidths(meta.tableId, meta.colgroupId, sheetName, defaultWidths);
+        bindColumnResizers(meta.tableId, meta.colgroupId, sheetName, defaultWidths);
+      }
+
+      const frag = document.createDocumentFragment();
+      const bgs = sheetObj.bgs || [];
+      const colors = sheetObj.colors || [];
+      const weights = sheetObj.weights || [];
+
+      rows.forEach((rowVals, rIdx) => {
+        const nonEmpty = rowVals.some(v => String(v || "").trim() !== "");
+        if (!nonEmpty) return;
+
+        if (q && rIdx >= 3) {
+          const joined = rowVals.join(" ").toLowerCase();
+          if (!joined.includes(q)) return;
+        }
+
+        const tr = document.createElement("tr");
+        tr.dataset.rowNum = rIdx + 1;
+        rowVals.forEach((val, cIdx) => {
+          const td = document.createElement("td");
+          td.dataset.r = rIdx;
+          td.dataset.c = cIdx;
+          const txt = String(val ?? "");
+          td.textContent = txt;
+          const hasText = txt.trim() !== "";
+          const nextEmpty = (cIdx < rowVals.length - 1) && String(rowVals[cIdx + 1] ?? "").trim() === "";
+          if (hasText) {
+            td.classList.add("cell-has-text");
+            if (nextEmpty) td.classList.add("can-overflow");
+          } else {
+            td.classList.add("cell-empty");
+          }
+          const bg = bgs[rIdx] && bgs[rIdx][cIdx];
+          const col = colors[rIdx] && colors[rIdx][cIdx];
+          const wt = weights[rIdx] && weights[rIdx][cIdx];
+          const colLetter = colIndexToLetter(cIdx);
+          td.dataset.colKey = colLetter;
+          if (bg && bg !== "#ffffff") td.style.backgroundColor = bg;
+          if (col && col !== "#000000") td.style.color = col;
+          if (wt === "bold") td.style.fontWeight = "700";
+          const customFmt = computeCellStyle(sheetName, String(rIdx + 1), colLetter);
+          if (customFmt) applyInlineFormatToTd(td, customFmt, meta.tableId, cIdx);
+          tr.appendChild(td);
+        });
+        frag.appendChild(tr);
+      });
+
+      tbody.appendChild(frag);
+      updateBottomRecordCounter();
+    }
+
+    function jumpToAnexoRow(sheetName, rowNum) {
+      const meta = ANEXO_META_MAP[sheetName];
+      if (!meta) return;
+      searchAnexoModalEl.classList.remove("open");
+      document.getElementById(meta.filterId).value = "";
+      switchTab(meta.panelId);
+      renderAnexoSheet(sheetName, meta.tbodyId, meta.modId, meta.filterId);
+      state.renderedTabs[meta.panelId] = true;
+
+      setTimeout(() => {
+        const targetTr = document.querySelector(`#${meta.tbodyId} tr[data-row-num="${rowNum}"]`);
+        if (targetTr) {
+          targetTr.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetTr.classList.remove("anexo-row-flash");
+          void targetTr.offsetWidth;
+          targetTr.classList.add("anexo-row-flash");
+          notify(`Ubicado en "${sheetName}" — Fila ${rowNum}.`, "ok");
+        }
+      }, 60);
+    }
+
+    document.getElementById("filterAnexo1").addEventListener("input", debounce(() => renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1"), 200));
+    document.getElementById("filterAnexo").addEventListener("input", debounce(() => renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo"), 200));
+    document.getElementById("filterAnexSec").addEventListener("input", debounce(() => renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec"), 200));
+
+    // Modal Buscar Anexo (por Nombre y/o Apellido -> muestra RUC / Anexo / Datos completos)
+    const searchAnexoModalEl = document.getElementById("searchAnexoModal");
+    const inputSearchAnexoEl = document.getElementById("inputSearchAnexo");
+    const selectAnexoScopeEl = document.getElementById("selectAnexoScope");
+    const searchAnexoResultsEl = document.getElementById("searchAnexoResults");
+    const searchAnexoCountEl = document.getElementById("searchAnexoCount");
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function detectHeaderRow(rows) {
+      for (let i = 0; i < Math.min(rows.length, 6); i++) {
+        const joined = normalizeSearchText(rows[i].join(" "));
+        if (joined.includes("nombre") || joined.includes("apellido") || joined.includes("ruc") || joined.includes("codigo") || joined.includes("organo")) {
+          return rows[i];
+        }
+      }
+      return rows[0] || [];
+    }
+
+    function runAnexoSearch() {
+      const rawQ = inputSearchAnexoEl.value.trim();
+      const scope = selectAnexoScopeEl.value;
+      const tokens = normalizeSearchText(rawQ).split(/\s+/).filter(Boolean);
+
+      searchAnexoResultsEl.innerHTML = "";
+      if (!tokens.length) {
+        searchAnexoCountEl.textContent = "Escribe un nombre, apellido o parte del texto para buscar en los anexos.";
+        return;
+      }
+
+      const sheetsToScan = scope === "ALL" ? ["Anexo 1", "Anexo", "ANEX - SEC"] : [scope];
+      const matches = [];
+
+      sheetsToScan.forEach(shName => {
+        const shObj = state.anexos[shName];
+        if (!shObj || !Array.isArray(shObj.rows) || !shObj.rows.length) return;
+        const headerRow = detectHeaderRow(shObj.rows);
+
+        shObj.rows.forEach((rowVals, rIdx) => {
+          const lineNorm = normalizeSearchText(rowVals.join(" "));
+          if (!lineNorm.trim()) return;
+          const allMatch = tokens.every(tok => lineNorm.includes(tok));
+          if (allMatch) {
+            matches.push({ shName, rowNum: rIdx + 1, headerRow, rowVals, lastMod: shObj.lastModified || "" });
+          }
+        });
+      });
+
+      searchAnexoCountEl.textContent = `Resultados encontrados: ${matches.length}`;
+
+      if (!matches.length) {
+        searchAnexoResultsEl.innerHTML = `<div style="padding:14px; text-align:center; color:#64748b; font-size:0.84rem;">No se encontraron coincidencias para "${rawQ}".</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      matches.slice(0, 120).forEach(m => {
+        const card = document.createElement("div");
+        card.className = "anexo-search-card";
+
+        let fieldsHtml = "";
+        m.rowVals.forEach((val, idx) => {
+          const cleanVal = String(val || "").trim();
+          if (!cleanVal) return;
+          const hdr = String(m.headerRow[idx] || `Col ${idx + 1}`).trim();
+          const isRucOrAnexo = /ruc|anexo|tel|cel/i.test(hdr) || /^\d{11}$/.test(cleanVal);
+          fieldsHtml += `<span class="anexo-field-item"><strong>${hdr}:</strong> <span class="${isRucOrAnexo ? 'anexo-highlight-ruc' : ''}">${cleanVal}</span></span>`;
+        });
+
+        card.innerHTML = `
+          <div class="anexo-card-top">
+            <div>
+              <span class="anexo-sheet-pill">${m.shName}</span>
+              <span style="font-size:0.75rem; color:#475569; margin-left:6px;">Fila ${m.rowNum}</span>
+              <span style="font-size:0.72rem; color:#64748b; margin-left:8px;">Mod: ${m.lastMod}</span>
+            </div>
+            <button type="button" class="btn btn-blue btn-mini btn-jump-anexo">📍 Ir a esta hoja</button>
+          </div>
+          <div class="anexo-fields-grid">${fieldsHtml}</div>
+        `;
+        card.addEventListener('click', () => jumpToAnexoRow(m.shName, m.rowNum));
+        frag.appendChild(card);
+      });
+      searchAnexoResultsEl.appendChild(frag);
+    }
+
+    document.getElementById("btnOpenSearchAnexo").addEventListener("click", () => {
+      searchAnexoModalEl.classList.add("open");
+      setTimeout(() => inputSearchAnexoEl.focus(), 50);
+      runAnexoSearch();
+    });
+    document.getElementById("btnCloseSearchAnexo").addEventListener("click", () => {
+      searchAnexoModalEl.classList.remove("open");
+    });
+    inputSearchAnexoEl.addEventListener("input", debounce(runAnexoSearch, 180));
+    selectAnexoScopeEl.addEventListener("change", runAnexoSearch);
+
+
+    // ==========================================
+    // EDICIÓN INLINE AL HACER CLIC EN CELDAS DE ANEXO (GUARDA EN GOOGLE SHEETS)
+    // ==========================================
+    function refreshAnexoRowOverflowClasses(tr, rowVals) {
+      const tds = tr.children;
+      for (let i = 0; i < tds.length; i++) {
+        const td = tds[i];
+        const hasText = String(rowVals[i] ?? "").trim() !== "";
+        const nextEmpty = (i < rowVals.length - 1) && String(rowVals[i + 1] ?? "").trim() === "";
+        td.classList.toggle("cell-has-text", hasText);
+        td.classList.toggle("cell-empty", !hasText);
+        td.classList.toggle("can-overflow", hasText && nextEmpty);
+      }
+    }
+
+    function bindAnexoInlineEditing(sheetName, tbodyId, modBadgeId) {
+      const tbody = document.getElementById(tbodyId);
+
+      // 1 CLIC: seleccionar celda (para dar formato, Shift+Clic rango o pegar con Copiar formato)
+      tbody.addEventListener("click", (e) => {
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td) || td.classList.contains("editing-cell")) return;
+        const rIdx = parseInt(td.dataset.r, 10);
+        const cIdx = parseInt(td.dataset.c, 10);
+        if (isNaN(rIdx) || isNaN(cIdx)) return;
+        selectCellForFormat(td, sheetName, String(rIdx + 1), colIndexToLetter(cIdx), rIdx + 1, e, cIdx);
+      });
+
+      // DOBLE CLIC: entrar en modo edición con cuadro amplio y cómodo
+      tbody.addEventListener("dblclick", (e) => {
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td) || td.classList.contains("editing-cell")) return;
+        if (state.isBackupMode) {
+          return notify("Estás en modo consulta de Backup (solo lectura).", "warn");
+        }
+        const rIdx = parseInt(td.dataset.r, 10);
+        const cIdx = parseInt(td.dataset.c, 10);
+        if (isNaN(rIdx) || isNaN(cIdx)) return;
+
+        const shObj = state.anexos[sheetName];
+        if (!shObj || !Array.isArray(shObj.rows) || !shObj.rows[rIdx]) return;
+
+        const oldVal = String(shObj.rows[rIdx][cIdx] ?? "");
+        td.classList.add("editing-cell");
+        td.textContent = "";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "anexo-inline-input";
+        input.value = oldVal;
+        const estWidth = Math.min(Math.max(oldVal.length * 9 + 40, td.offsetWidth, 260), 620);
+        input.style.width = estWidth + "px";
+        td.appendChild(input);
+        input.focus();
+        input.setSelectionRange(oldVal.length, oldVal.length);
+
+        let finalized = false;
+        const finishEdit = async (saveChanges) => {
+          if (finalized) return;
+          finalized = true;
+          const newVal = saveChanges ? input.value : oldVal;
+          td.classList.remove("editing-cell");
+          td.textContent = newVal;
+
+          if (!saveChanges || newVal === oldVal) return;
+
+          // Actualizar memoria local al instante
+          shObj.rows[rIdx][cIdx] = newVal;
+          refreshAnexoRowOverflowClasses(td.parentElement, shObj.rows[rIdx]);
+
+          const cellRef = `${colIndexToLetter(cIdx)}${rIdx + 1}`;
+          notify(`Guardando ${sheetName} (${cellRef}) en Google Sheets...`, "info");
+
+          try {
+            const res = await postAppsScript({
+              action: "updateAnexoCell",
+              sheetName,
+              row: rIdx + 1,
+              col: cIdx + 1,
+              value: newVal
+            });
+            if (!res.ok) throw new Error(res.error || "Error al guardar celda");
+            if (res.info && res.info.lastModified) {
+              shObj.lastModified = res.info.lastModified;
+              const badge = document.getElementById(modBadgeId);
+              if (badge) badge.textContent = `🕒 Última modificación: ${res.info.lastModified}`;
+            }
+            notify(`Celda ${cellRef} de "${sheetName}" actualizada en Google Sheets.`, "ok");
+          } catch (err) {
+            // Revertir visualmente si falló el guardado
+            shObj.rows[rIdx][cIdx] = oldVal;
+            td.textContent = oldVal;
+            refreshAnexoRowOverflowClasses(td.parentElement, shObj.rows[rIdx]);
+            notify(`Error al guardar ${sheetName} (${cellRef}): ${err.message}`, "warn");
+          }
+        };
+
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); finishEdit(true); }
+          else if (ev.key === "Escape") { ev.preventDefault(); finishEdit(false); }
+        });
+        input.addEventListener("blur", () => finishEdit(true));
+      });
+    }
+
+    bindAnexoInlineEditing("Anexo 1", "tbodyAnexo1", "modAnexo1");
+    bindAnexoInlineEditing("Anexo", "tbodyAnexo", "modAnexo");
+    bindAnexoInlineEditing("ANEX - SEC", "tbodyAnexSec", "modAnexSec");
+
+    // ==========================================
+    // BUSCADOR RÁPIDO DESPLEGABLE EN LAS 3 HOJAS DE ANEXO
+    // ==========================================
+    function searchAcrossAllAnexos(rawQuery) {
+      const tokens = normalizeSearchText(rawQuery).split(/\s+/).filter(Boolean);
+      if (!tokens.length) return [];
+      const matches = [];
+      ["Anexo 1", "Anexo", "ANEX - SEC"].forEach(shName => {
+        const shObj = state.anexos[shName];
+        if (!shObj || !Array.isArray(shObj.rows) || !shObj.rows.length) return;
+        const headerRow = detectHeaderRow(shObj.rows);
+        shObj.rows.forEach((rowVals, rIdx) => {
+          const lineNorm = normalizeSearchText(rowVals.join(" "));
+          if (!lineNorm.trim()) return;
+          if (tokens.every(tok => lineNorm.includes(tok))) {
+            matches.push({ shName, rowNum: rIdx + 1, headerRow, rowVals });
+          }
+        });
+      });
+      return matches;
+    }
+
+    document.querySelectorAll(".js-anexo-global-search").forEach(inp => {
+      const dropEl = document.getElementById(inp.dataset.drop);
+      const renderDrop = () => {
+        const q = inp.value.trim();
+        if (!q) {
+          dropEl.classList.remove("open");
+          dropEl.innerHTML = "";
+          return;
+        }
+        const matches = searchAcrossAllAnexos(q);
+        dropEl.innerHTML = "";
+
+        if (!matches.length) {
+          dropEl.innerHTML = `<div style="padding:10px; font-size:0.78rem; color:#64748b; text-align:center;">Sin coincidencias en las 3 hojas para "${q}".</div>`;
+          dropEl.classList.add("open");
+          return;
+        }
+
+        const headerInfo = document.createElement("div");
+        headerInfo.style.cssText = "padding:5px 10px; background:#f1f5f9; border-bottom:1px solid #cbd5e1; font-size:0.73rem; font-weight:700; color:#1e3a8a;";
+        headerInfo.textContent = `${matches.length} resultado(s) en los 3 Anexos — Haz clic para ir a la hoja:`;
+        dropEl.appendChild(headerInfo);
+
+        const frag = document.createDocumentFragment();
+        matches.slice(0, 40).forEach(m => {
+          const item = document.createElement("div");
+          item.className = "anexo-quick-item";
+          const preview = m.rowVals
+            .map((v, i) => {
+              const cv = String(v || "").trim();
+              if (!cv) return "";
+              const h = String(m.headerRow[i] || "").trim();
+              return h ? `<strong>${h}:</strong> ${cv}` : cv;
+            })
+            .filter(Boolean)
+            .slice(0, 5)
+            .join(" &nbsp;|&nbsp; ");
+
+          item.innerHTML = `
+            <div class="anexo-quick-item-head">
+              <span class="anexo-sheet-pill">${m.shName}</span>
+              <span style="font-size:0.72rem; color:#1d4ed8; font-weight:700;">Fila ${m.rowNum} → Ir</span>
+            </div>
+            <div style="color:#0f172a; line-height:1.35;">${preview}</div>
+          `;
+          item.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            dropEl.classList.remove("open");
+            inp.value = "";
+            jumpToAnexoRow(m.shName, m.rowNum);
+          });
+          frag.appendChild(item);
+        });
+        dropEl.appendChild(frag);
+        dropEl.classList.add("open");
+      };
+
+      inp.addEventListener("input", debounce(renderDrop, 150));
+      inp.addEventListener("focus", () => { if (inp.value.trim()) renderDrop(); });
+      inp.addEventListener("blur", () => setTimeout(() => dropEl.classList.remove("open"), 180));
+    });
+
+
+    // ==========================================
+    // SELECCIÓN MÚLTIPLE ARRASTRANDO CON EL MOUSE (ESTILO EXCEL) + SHIFT+CLIC
+    // ==========================================
+    let dragSel = { active: false, moved: false, sheetName: "", tr: null, rowKey: "", startIdx: -1 };
+
+    function highlightHorizontalRange(tr, sheetName, rowKey, idxA, idxB) {
+      clearRangeSelectionVisual();
+      const startIdx = Math.min(idxA, idxB);
+      const endIdx = Math.max(idxA, idxB);
+      const colKeys = [];
+      const colIndices = [];
+      for (let i = startIdx; i <= endIdx; i++) {
+        const cell = tr.children[i];
+        if (cell) {
+          cell.classList.add("cell-range-selected");
+          colKeys.push(cell.dataset.colKey || colIndexToLetter(i));
+          colIndices.push(i);
+        }
+      }
+      if (colKeys.length >= 2) {
+        state.selectedRange = { sheetName, rowKey: String(rowKey), colKeys, colIndices };
+        document.getElementById("selectionInfo").textContent = `Rango: ${sheetName} | Fila ${rowKey} | ${colKeys[0]}:${colKeys[colKeys.length - 1]} (${colKeys.length} celdas)`;
+      } else {
+        state.selectedRange = null;
+      }
+    }
+
+    function bindDragRangeSelection(tbodyId, sheetName) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+
+      tbody.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || e.shiftKey) return;
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td) || td.classList.contains("editing-cell") || td.classList.contains("col-a")) return;
+        if (state.formatPainterStyle) return;
+
+        const tr = td.parentElement;
+        const rowKey = tr.dataset.rowKey || tr.dataset.rowNum || "";
+        const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(tr.children).indexOf(td);
+        dragSel = { active: true, moved: false, sheetName, tr, rowKey: String(rowKey), startIdx: cIdx };
+      });
+
+      tbody.addEventListener("mouseover", (e) => {
+        if (!dragSel.active || dragSel.sheetName !== sheetName) return;
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td)) return;
+        if (td.parentElement !== dragSel.tr) return;
+        const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(dragSel.tr.children).indexOf(td);
+        if (cIdx !== dragSel.startIdx) {
+          dragSel.moved = true;
+          highlightHorizontalRange(dragSel.tr, sheetName, dragSel.rowKey, dragSel.startIdx, cIdx);
+        }
+      });
+    }
+
+    document.addEventListener("mouseup", () => {
+      if (dragSel.active) {
+        // Solo bloquear el click posterior si realmente hubo arrastre en esta acción
+        if (dragSel.moved && state.selectedRange && state.selectedRange.colKeys.length >= 2) {
+          state._justDraggedRange = true;
+          setTimeout(() => { state._justDraggedRange = false; }, 120);
+        }
+        dragSel.active = false;
+        dragSel.moved = false;
+      }
+    });
+
+    bindDragRangeSelection("tbodyEsce", "Despacho-ESCE");
+    bindDragRangeSelection("tbodyGc", "Despacho-GC");
+    bindDragRangeSelection("tbodyBdTipos", "bd_tipos");
+    bindDragRangeSelection("tbodyMetas", "Metas");
+    bindDragRangeSelection("tbodyAnexo1", "Anexo 1");
+    bindDragRangeSelection("tbodyAnexo", "Anexo");
+    bindDragRangeSelection("tbodyAnexSec", "ANEX - SEC");
+
+
+    // ==========================================
+    // SOPORTE DE PORTAPAPELES ESTILO EXCEL: Ctrl+C, Ctrl+V, Ctrl+X
+    // ==========================================
+    function isTypingInField(el) {
+      if (!el) return false;
+      const tag = (el.tagName || "").toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    }
+
+    function isAnyModalOpen() {
+      return document.querySelector(".modal-backdrop.open") !== null;
+    }
+
+    function copyTextToClipboard(text) {
+      state.internalClipboard = text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function flashCopiedTds(tds) {
+      document.querySelectorAll("td.cell-copied-flash").forEach(x => x.classList.remove("cell-copied-flash"));
+      tds.forEach(td => td.classList.add("cell-copied-flash"));
+      setTimeout(() => {
+        tds.forEach(td => td.classList.remove("cell-copied-flash"));
+      }, 1500);
+    }
+
+    function getSelectedTdsForClipboard() {
+      const rangeTds = Array.from(document.querySelectorAll("td.cell-range-selected"));
+      if (state.selectedRange && rangeTds.length >= 2) {
+        return { sheetName: state.selectedRange.sheetName, tds: rangeTds };
+      }
+      if (state.selectedCell && state.selectedCell.td && document.body.contains(state.selectedCell.td)) {
+        return { sheetName: state.selectedCell.sheetName, tds: [state.selectedCell.td] };
+      }
+      return null;
+    }
+
+    async function saveCellsBatch(sheetName, changes) {
+      // changes: [{ td, rowKey, colKey, rIdx, cIdx, newVal }]
+      if (!changes.length) return;
+
+      if (ANEXO_META_MAP[sheetName]) {
+        const shObj = state.anexos[sheetName];
+        const meta = ANEXO_META_MAP[sheetName];
+        if (!shObj || !Array.isArray(shObj.rows)) return;
+
+        changes.forEach(ch => {
+          if (shObj.rows[ch.rIdx]) {
+            shObj.rows[ch.rIdx][ch.cIdx] = ch.newVal;
+            ch.td.textContent = ch.newVal;
+            const customFmt = computeCellStyle(sheetName, String(ch.rIdx + 1), colIndexToLetter(ch.cIdx));
+            if (customFmt) applyInlineFormatToTd(ch.td, customFmt, meta.tableId, ch.cIdx);
+            refreshAnexoRowOverflowClasses(ch.td.parentElement, shObj.rows[ch.rIdx]);
+          }
+        });
+
+        notify(`Guardando ${changes.length} celda(s) en "${sheetName}"...`, "info");
+        try {
+          let lastMod = "";
+          for (const ch of changes) {
+            const res = await postAppsScript({
+              action: "updateAnexoCell",
+              sheetName,
+              row: ch.rIdx + 1,
+              col: ch.cIdx + 1,
+              value: ch.newVal
+            });
+            if (!res.ok) throw new Error(res.error || "Error al guardar");
+            if (res.info && res.info.lastModified) lastMod = res.info.lastModified;
+          }
+          if (lastMod) {
+            shObj.lastModified = lastMod;
+            const badge = document.getElementById(meta.modId);
+            if (badge) badge.textContent = `🕒 Última modificación: ${lastMod}`;
+          }
+          notify(`${changes.length} celda(s) guardada(s) en "${sheetName}".`, "ok");
+        } catch (err) {
+          notify(`Error al guardar en "${sheetName}": ${err.message}`, "warn");
+        }
+        return;
+      }
+
+      if (sheetName === "Despacho-ESCE" || sheetName === "Despacho-GC") {
+        const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+        const rowsToSave = new Map();
+
+        changes.forEach(ch => {
+          if (ch.colKey === "item") return; // No alterar la columna Item
+          const rec = list.find(r => String(r.item) === String(ch.rowKey));
+          if (!rec) return;
+          rec[ch.colKey] = ch.newVal;
+          rec._search = Object.values(rec).join(" ").toLowerCase();
+          ch.td.textContent = ch.newVal;
+          rowsToSave.set(String(rec.item), rec);
+        });
+
+        if (!rowsToSave.size) return;
+        notify(`Guardando ${rowsToSave.size} fila(s) en ${sheetName}...`, "info");
+        try {
+          for (const rec of rowsToSave.values()) {
+            const payloadRec = Object.assign({}, rec);
+            delete payloadRec._search;
+            const res = await postAppsScript({ action: "upsertRegistro", sheetName, data: payloadRec, copyToGC: false });
+            if (!res.ok) throw new Error(res.error || "Error al guardar registro");
+          }
+          populateTableFilterDropdowns(sheetName);
+          if (sheetName === "Despacho-ESCE") renderCalendar();
+          notify(`Cambios guardados en ${sheetName}.`, "ok");
+        } catch (err) {
+          notify(`Error al guardar en ${sheetName}: ${err.message}`, "warn");
+        }
+        return;
+      }
+
+      if (sheetName === "bd_tipos") {
+        const valid = changes.filter(ch => ch.colKey === "detalle" && ch.newVal.trim() !== "");
+        if (!valid.length) return notify("En bd_tipos solo se puede pegar en la columna 'detalle' con texto no vacío.", "warn");
+        try {
+          let lastBd = null;
+          for (const ch of valid) {
+            const clean = ch.newVal.replace(/\s+/g, " ").trim().toUpperCase();
+            ch.td.textContent = clean;
+            const res = await postAppsScript({ action: "editBdTipo", codigo: ch.rowKey, nuevoDetalle: clean });
+            if (res.ok && Array.isArray(res.bdTipos)) lastBd = res.bdTipos;
+          }
+          if (lastBd) {
+            state.bdTipos = lastBd;
+            renderBdTipos();
+            populateAllSelects();
+          }
+          notify(`Actualizado en bd_tipos.`, "ok");
+        } catch (err) {
+          notify("Error al guardar en bd_tipos: " + err.message, "warn");
+        }
+      }
+    }
+
+    // Ctrl+C (Copiar) y Ctrl+X (Cortar)
+    document.addEventListener("keydown", async (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (isTypingInField(document.activeElement) || isAnyModalOpen()) return;
+
+      const key = e.key.toLowerCase();
+      if (key !== "c" && key !== "x") return;
+
+      const sel = getSelectedTdsForClipboard();
+      if (!sel || !sel.tds.length) return;
+
+      e.preventDefault();
+      const text = sel.tds.map(td => td.textContent).join("\t");
+      copyTextToClipboard(text);
+      flashCopiedTds(sel.tds);
+
+      if (key === "c") {
+        const preview = text.length > 60 ? text.slice(0, 60) + "…" : text;
+        notify(`📋 Copiado (${sel.tds.length} celda${sel.tds.length > 1 ? "s" : ""}): "${preview}"`, "ok");
+        return;
+      }
+
+      // Ctrl+X (Cortar)
+      if (state.isBackupMode) return notify("Modo consulta de Backup: solo se copió, no se puede cortar.", "warn");
+      if (sel.sheetName === "Metas") return notify("La hoja Metas es de solo lectura (se copió el texto).", "warn");
+
+      const changes = [];
+      sel.tds.forEach(td => {
+        const tr = td.parentElement;
+        const rowKey = tr.dataset.rowKey || tr.dataset.rowNum || "";
+        const colKey = td.dataset.colKey || "";
+        const rIdx = td.dataset.r !== undefined ? parseInt(td.dataset.r, 10) : -1;
+        const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(tr.children).indexOf(td);
+        if (sel.sheetName === "Despacho-ESCE" || sel.sheetName === "Despacho-GC") {
+          if (colKey === "item") return;
+        }
+        changes.push({ td, rowKey, colKey, rIdx, cIdx, newVal: "" });
+      });
+
+      if (changes.length) {
+        notify(`✂️ Cortado (${changes.length} celda${changes.length > 1 ? "s" : ""}).`, "info");
+        await saveCellsBatch(sel.sheetName, changes);
+      }
+    });
+
+    // Tecla Suprimir (Delete): limpiar contenido de celda o rango seleccionado y guardar en Google Sheets
+    document.addEventListener("keydown", async (e) => {
+      if (e.key !== "Delete" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingInField(document.activeElement) || isAnyModalOpen()) return;
+
+      const sel = getSelectedTdsForClipboard();
+      if (!sel || !sel.tds.length) return;
+
+      e.preventDefault();
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se puede borrar contenido.", "warn");
+      if (sel.sheetName === "Metas") return notify("La hoja Metas es de solo lectura.", "warn");
+      if (sel.sheetName === "bd_tipos") return notify("En bd_tipos usa el botón '🗑️ Eliminar' para borrar un tipo completo.", "warn");
+
+      const changes = [];
+      sel.tds.forEach(td => {
+        const tr = td.parentElement;
+        const rowKey = tr.dataset.rowKey || tr.dataset.rowNum || "";
+        const colKey = td.dataset.colKey || "";
+        const rIdx = td.dataset.r !== undefined ? parseInt(td.dataset.r, 10) : -1;
+        const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(tr.children).indexOf(td);
+        if ((sel.sheetName === "Despacho-ESCE" || sel.sheetName === "Despacho-GC") && colKey === "item") return;
+        if (td.textContent === "") return;
+        changes.push({ td, rowKey, colKey, rIdx, cIdx, newVal: "" });
+      });
+
+      if (changes.length) {
+        await saveCellsBatch(sel.sheetName, changes);
+      }
+    });
+
+    // Ctrl+V (Pegar) usando evento nativo 'paste' (funciona incluso en archivos locales file://)
+    document.addEventListener("paste", async (e) => {
+      if (isTypingInField(document.activeElement) || isAnyModalOpen()) return;
+      const sel = getSelectedTdsForClipboard();
+      if (!sel || !sel.tds.length) return;
+
+      e.preventDefault();
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se puede pegar.", "warn");
+      if (sel.sheetName === "Metas") return notify("La hoja Metas es de solo lectura.", "warn");
+
+      const rawText = (e.clipboardData && e.clipboardData.getData("text/plain")) || state.internalClipboard || "";
+      if (rawText === "") return;
+
+      // Convertir texto pegado a matriz 2D (soporta copiar desde Excel/Sheets con tabuladores y saltos de línea)
+      const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+      const grid = lines.map(line => line.split("\t"));
+
+      const changes = [];
+
+      // Caso 1: Se pegó 1 solo valor sobre un rango seleccionado -> rellenar todo el rango
+      if (grid.length === 1 && grid[0].length === 1 && sel.tds.length > 1) {
+        const val = grid[0][0];
+        sel.tds.forEach(td => {
+          const tr = td.parentElement;
+          const rowKey = tr.dataset.rowKey || tr.dataset.rowNum || "";
+          const colKey = td.dataset.colKey || "";
+          const rIdx = td.dataset.r !== undefined ? parseInt(td.dataset.r, 10) : -1;
+          const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(tr.children).indexOf(td);
+          changes.push({ td, rowKey, colKey, rIdx, cIdx, newVal: val });
+        });
+      } else {
+        // Caso 2: Pegar a partir de la primera celda seleccionada (soporta múltiples filas y columnas)
+        const startTd = sel.tds[0];
+        const startTr = startTd.parentElement;
+        const tbody = startTr.parentElement;
+        const allTrs = Array.from(tbody.children);
+        const startTrDomIdx = allTrs.indexOf(startTr);
+        const startColDomIdx = Array.from(startTr.children).indexOf(startTd);
+
+        for (let rOff = 0; rOff < grid.length; rOff++) {
+          const targetTr = allTrs[startTrDomIdx + rOff];
+          if (!targetTr) break;
+          const rowKey = targetTr.dataset.rowKey || targetTr.dataset.rowNum || "";
+          for (let cOff = 0; cOff < grid[rOff].length; cOff++) {
+            const targetTd = targetTr.children[startColDomIdx + cOff];
+            if (!targetTd) break;
+            const colKey = targetTd.dataset.colKey || "";
+            const rIdx = targetTd.dataset.r !== undefined ? parseInt(targetTd.dataset.r, 10) : -1;
+            const cIdx = targetTd.dataset.c !== undefined ? parseInt(targetTd.dataset.c, 10) : (startColDomIdx + cOff);
+            changes.push({ td: targetTd, rowKey, colKey, rIdx, cIdx, newVal: grid[rOff][cOff] });
+          }
+        }
+      }
+
+      if (changes.length) {
+        await saveCellsBatch(sel.sheetName, changes);
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
