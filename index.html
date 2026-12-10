@@ -1173,6 +1173,117 @@
       border: 1px solid #cbd5e1;
       margin-bottom: 8px;
     }
+
+    /* Barra de control automático en vivo (estilo panel Alertas) */
+    .notif-autopilot-bar {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 100%);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 7px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+    .notif-autopilot-bar .ap-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .notif-autopilot-bar .ap-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .notif-autopilot-bar input[type="time"] {
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .ap-status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      border: 1px solid rgba(203, 213, 225, 0.45);
+    }
+    .ap-status-dot.on {
+      background: rgba(22, 163, 74, 0.28);
+      color: #86efac;
+      border-color: #4ade80;
+    }
+    .sit-inline-select {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #ca8a04;
+      background: #fef08a;
+      color: #854d0e;
+      cursor: pointer;
+      outline: none;
+      max-width: 125px;
+    }
+    .sit-inline-select.is-atendido {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .sit-inline-select.is-otro {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #075985;
+    }
+    .tpl-mode-switch {
+      display: inline-flex;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .tpl-mode-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tpl-mode-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .notif-rule-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .notif-auto-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
     .trigger-status-pill.on {
       background: #dcfce7;
       color: #14532d;
@@ -1627,11 +1738,26 @@
 
     <!-- HOJA 9: NOTIFICACIONES -->
     <section id="sheet-notificaciones" class="sheet-panel">
+      <!-- BARRA SUPERIOR DE ENVÍO AUTOMÁTICO DIARIO (SIEMPRE VISIBLE) -->
+      <div class="notif-autopilot-bar">
+        <div class="ap-left">
+          <span style="font-weight:800; font-size:0.86rem;">🤖 Envío Automático Diario:</span>
+          <span id="quickTriggerPill" class="ap-status-dot">⚪ PAUSADO</span>
+          <span style="font-size:0.73rem; color:#cbd5e1;">Se detiene solo cuando el documento cambia a <strong style="color:#86efac;">ATENDIDO</strong>.</span>
+        </div>
+        <div class="ap-right">
+          <label for="quickAutoTime" style="font-size:0.75rem; font-weight:700; color:#e2e8f0;">Hora Perú:</label>
+          <input type="time" id="quickAutoTime" value="08:00" title="Hora diaria aproximada de envío automático (±15 min según Google)" />
+          <button type="button" class="btn btn-success btn-mini" id="btnQuickStartAuto">▶ Iniciar / Activar Diario</button>
+          <button type="button" class="btn btn-danger btn-mini" id="btnQuickStopAuto">■ Detener</button>
+        </div>
+      </div>
+
       <div class="notif-subtabs">
         <button type="button" class="notif-subtab-btn active" data-sub="notifSub-pendientes">📋 Pendientes por notificar</button>
-        <button type="button" class="notif-subtab-btn" data-sub="notifSub-plantilla">✏️ Plantilla y Automatización</button>
-        <button type="button" class="notif-subtab-btn" data-sub="notifSub-directorio">👥 Directorio Notificaciones (R1/R2)</button>
-        <button type="button" class="notif-subtab-btn" data-sub="notifSub-historial">📜 Historial de envíos</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-plantilla">✏️ Mensaje y Reglas</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-directorio">👥 Directorio (R1/R2)</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-historial">📜 Historial</button>
         <div class="notif-kpi-strip" id="notifKpiStrip">
           <span class="notif-kpi" id="kpiNotifTotal">Pendientes: 0</span>
           <span class="notif-kpi red" id="kpiNotifVenc">Vencidos: 0</span>
@@ -1642,8 +1768,8 @@
 
       <!-- SUB 1: PENDIENTES -->
       <div id="notifSub-pendientes" class="notif-subpanel active">
-        <div class="filter-bar">
-          <input type="text" id="searchNotifPend" placeholder="🔎 Buscar en pendientes (registro, remitente, proceso, R1, R2)..." style="min-width:220px; flex:1;" />
+        <div class="filter-bar" style="gap:5px;">
+          <input type="text" id="searchNotifPend" placeholder="🔎 Buscar (registro, remitente, proceso, R1, R2)..." style="min-width:170px; flex:1;" />
           <select id="fNotifProceso"><option value="">Proceso: Todos</option></select>
           <select id="fNotifEstado">
             <option value="">Plazo: Todos</option>
@@ -1651,27 +1777,31 @@
             <option value="hoy">🟡 Vencen hoy</option>
             <option value="proximo">🟢 Próximos</option>
           </select>
-          <button type="button" class="btn" id="btnReloadNotif" title="Recargar hoja Notificaciones e historial desde Google Sheets">🔄 Recargar</button>
-          <button type="button" class="btn btn-blue" id="btnSendSelectedNotif">📨 Enviar a seleccionados</button>
-          <button type="button" class="btn btn-primary" id="btnSendAllNotif">🚀 Enviar todos los pendientes</button>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.73rem; font-weight:600; color:#14532d; cursor:pointer; white-space:nowrap;" title="Al cambiar un documento a ATENDIDO, llena automáticamente F. Final con la fecha de hoy si estaba vacía">
+            <input type="checkbox" id="chkAutoFillFin" checked /> F. Final = hoy
+          </label>
+          <button type="button" class="btn btn-mini" id="btnReloadNotif" title="Recargar hoja Notificaciones e historial desde Google Sheets">🔄</button>
+          <button type="button" class="btn btn-success btn-mini" id="btnMarkSelectedAtendido" title="Cambiar a ATENDIDO todos los registros marcados (dejan de notificarse)">✅ Marcar ATENDIDO</button>
+          <button type="button" class="btn btn-blue btn-mini" id="btnSendSelectedNotif" title="Enviar correo solo a los registros marcados">📨 Enviar sel.</button>
+          <button type="button" class="btn btn-primary btn-mini" id="btnSendAllNotif" title="Enviar ahora según tu modo elegido (agrupado por proceso o individual)">🚀 Enviar todos</button>
         </div>
         <div class="excel-grid-wrap">
           <table class="notif-table">
             <thead>
               <tr>
-                <th style="width:34px; text-align:center;"><input type="checkbox" id="chkNotifAll" title="Seleccionar todos" /></th>
-                <th style="width:55px;">Item</th>
-                <th style="width:95px;">Registro</th>
-                <th style="width:120px;">Tipo / N°</th>
-                <th style="width:150px;">Remitente</th>
-                <th style="width:95px;">Proceso</th>
-                <th style="width:88px;">Situación</th>
-                <th style="width:95px;">F. Plazo Otorg.</th>
-                <th style="width:130px;">Estado Plazo</th>
+                <th style="width:32px; text-align:center;"><input type="checkbox" id="chkNotifAll" title="Seleccionar todos" /></th>
+                <th style="width:52px;">Item</th>
+                <th style="width:88px;">Registro</th>
+                <th style="width:110px;">Tipo / N°</th>
+                <th style="width:135px;">Remitente</th>
+                <th style="width:78px;">Proceso</th>
+                <th style="width:128px;">Situación (editable)</th>
+                <th style="width:90px;">F. Plazo</th>
+                <th style="width:128px;">Estado Plazo</th>
                 <th>R1 (correoR1)</th>
                 <th>R2 (correoR2)</th>
-                <th style="width:115px;">Último envío</th>
-                <th style="width:125px; text-align:center;">Acción</th>
+                <th style="width:110px;">Último envío</th>
+                <th style="width:112px; text-align:center;">Acción</th>
               </tr>
             </thead>
             <tbody id="tbodyNotifPend"></tbody>
@@ -1679,79 +1809,127 @@
         </div>
       </div>
 
-      <!-- SUB 2: PLANTILLA Y AUTOMATIZACIÓN -->
+      <!-- SUB 2: MENSAJE Y REGLAS (SIN CÓDIGO, ESTILO PANEL ALERTAS) -->
       <div id="notifSub-plantilla" class="notif-subpanel">
         <div class="notif-tpl-grid">
+          <!-- IZQUIERDA: REGLAS Y PROGRAMACIÓN -->
           <div class="card-box" style="margin-bottom:0;">
-            <h3 style="font-size:0.92rem; color:#0f172a; margin-bottom:8px;">✉️ Personalizar mensaje del correo</h3>
-            <p style="font-size:0.76rem; color:#475569; margin-bottom:8px;">
-              Escribe texto libre y haz clic en cualquier campo de abajo para insertarlo donde esté el cursor (en Asunto o Cuerpo).
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <h3 style="font-size:0.92rem; color:#0f172a;">📅 1. Reglas de Envío Automático</h3>
+              <button type="button" class="btn btn-primary btn-mini" id="btnSaveNotifCfgTop">💾 Guardar Reglas</button>
+            </div>
+            <p style="font-size:0.74rem; color:#475569; margin-bottom:9px;">
+              Notifica cuando <strong>Proceso</strong> coincide entre <em>Despacho-ESCE</em> y <em>Notificaciones</em>, <strong>Situación = PENDIENTE</strong> y <strong>Fecha de Plazo otorgada</strong> tiene valor. <strong>Al cambiar a ATENDIDO, se detiene automáticamente.</strong>
             </p>
-            <label for="notifSubject" style="font-size:0.77rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Asunto:</label>
-            <input type="text" id="notifSubject" class="uf-input" style="margin-bottom:8px;" />
 
-            <div style="font-size:0.74rem; font-weight:700; color:#1e3a8a;">Campos disponibles (clic para insertar):</div>
-            <div class="var-chips-wrap" id="notifVarChips"></div>
+            <div class="notif-rule-box">
+              <label for="notifGroupMode" style="font-size:0.76rem; font-weight:700; color:#1e3a8a; display:block; margin-bottom:4px;">Modo de envío:</label>
+              <select id="notifGroupMode" class="uf-select" style="font-size:0.79rem; font-weight:600; margin-bottom:8px;">
+                <option value="group">📦 1 correo agrupado por Proceso (recomendado — ahorra cuota Gmail)</option>
+                <option value="individual">📧 1 correo individual por cada documento pendiente</option>
+              </select>
 
-            <label for="notifBody" style="font-size:0.77rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Mensaje / Cuerpo del correo:</label>
-            <textarea id="notifBody" class="uf-input" rows="12" style="resize:vertical; line-height:1.45;"></textarea>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifOnlyWithinDays" />
+                <label for="notifOnlyWithinDays">Solo alertar vencidos y por vencer dentro de</label>
+                <input type="number" id="notifDaysBefore" min="0" max="365" value="15" class="uf-input" style="width:62px; padding:2px 5px; text-align:center;" />
+                <span style="font-size:0.78rem;">días</span>
+              </div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-              <button type="button" class="btn btn-primary" id="btnSaveNotifCfg">💾 Guardar Plantilla y Opciones</button>
-              <button type="button" class="btn" id="btnResetNotifTpl">↩ Restaurar texto por defecto</button>
+              <div class="notif-check-row" style="margin-bottom:0;">
+                <label for="notifRepeatDays" style="font-weight:600;">🔁 Repetir envío cada</label>
+                <input type="number" id="notifRepeatDays" min="1" max="90" value="1" class="uf-input" style="width:58px; padding:2px 5px; text-align:center;" />
+                <span style="font-size:0.78rem;">día(s) mientras siga PENDIENTE</span>
+              </div>
+            </div>
+
+            <div class="notif-rule-box">
+              <div style="font-size:0.75rem; font-weight:700; color:#1e3a8a; margin-bottom:6px;">Destinatarios y opciones:</div>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifSendR1" checked />
+                <label for="notifSendR1">Enviar a R1 (<code>correoR1</code>)</label>
+              </div>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifSendR2" checked />
+                <label for="notifSendR2">Enviar a R2 (<code>correoR2</code>)</label>
+                <select id="notifR2Mode" class="uf-select" style="width:auto; padding:2px 6px; font-size:0.75rem;">
+                  <option value="to">En Para (TO)</option>
+                  <option value="cc">En Copia (CC)</option>
+                </select>
+              </div>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifIncludeCompound" />
+                <label for="notifIncludeCompound">Incluir procesos compuestos (ej. <em>GIC-RYC-MYF</em> → <em>GIC</em>)</label>
+              </div>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifSkipSameDay" checked />
+                <label for="notifSkipSameDay">Respetar frecuencia de repetición en envíos por lote / automáticos</label>
+              </div>
+              <div class="notif-check-row">
+                <input type="checkbox" id="notifAutoOnSave" />
+                <label for="notifAutoOnSave">Enviar notificación al guardar un registro PENDIENTE en el Formulario</label>
+              </div>
+              <div style="margin-top:6px;">
+                <label for="notifExtraCc" style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:2px;">CC adicional opcional (separar con coma):</label>
+                <input type="text" id="notifExtraCc" class="uf-input" placeholder="ej. jefatura@sedapal.com.pe" />
+              </div>
+            </div>
+
+            <div class="notif-auto-box">
+              <div style="font-size:0.84rem; font-weight:800; color:#1e3a8a; margin-bottom:4px;">⏰ Programación Automática Diaria</div>
+              <p style="font-size:0.73rem; color:#334155; margin-bottom:7px;">
+                Se ejecuta en Google Apps Script incluso con tu navegador cerrado (±15 min respecto a la hora elegida).
+              </p>
+              <div id="triggerStatusPill" class="trigger-status-pill">⚪ Envío automático PAUSADO</div>
+              <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                <label for="notifAutoTime" style="font-size:0.77rem; font-weight:700;">Hora Perú:</label>
+                <input type="time" id="notifAutoTime" value="08:00" class="uf-input" style="width:110px; font-weight:700;" />
+                <button type="button" class="btn btn-success btn-mini" id="btnEnableTrigger">▶ Activar / Actualizar</button>
+                <button type="button" class="btn btn-danger btn-mini" id="btnDisableTrigger">■ Detener</button>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-blue btn-mini" id="btnRunAutoNow" title="Ejecuta ahora mismo el envío automático usando las reglas guardadas">🚀 Probar envío automático ahora</button>
+              </div>
+              <div id="notifQuotaInfo" style="margin-top:7px; font-size:0.73rem; color:#475569;"></div>
             </div>
           </div>
 
+          <!-- DERECHA: MENSAJE DE CORREO Y VARIABLES DINÁMICAS -->
           <div class="card-box" style="margin-bottom:0;">
-            <h3 style="font-size:0.92rem; color:#0f172a; margin-bottom:8px;">⚙️ Reglas de envío y destinatarios</h3>
-            <p style="font-size:0.75rem; color:#475569; margin-bottom:10px;">
-              Criterio activo: <strong>Proceso</strong> en <em>Despacho-ESCE</em> igual a <strong>Proceso</strong> en <em>Notificaciones</em> + <strong>Situación = PENDIENTE</strong> + <strong>Fecha de Plazo otorgada / Inicio</strong> con valor.
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <h3 style="font-size:0.92rem; color:#0f172a;">✉️ 2. Mensaje de Correo Personalizado</h3>
+              <button type="button" class="btn btn-primary btn-mini" id="btnSaveNotifCfg">💾 Guardar Mensaje</button>
+            </div>
+            <p style="font-size:0.74rem; color:#475569; margin-bottom:7px;">
+              Escribe tu mensaje libremente (nada de código) y haz clic en cualquier etiqueta azul para insertarla donde esté el cursor.
             </p>
 
-            <div class="notif-check-row">
-              <input type="checkbox" id="notifSendR1" checked />
-              <label for="notifSendR1">Enviar a R1 (<code>correoR1</code>)</label>
-            </div>
-            <div class="notif-check-row">
-              <input type="checkbox" id="notifSendR2" checked />
-              <label for="notifSendR2">Enviar a R2 (<code>correoR2</code>)</label>
-              <select id="notifR2Mode" class="uf-select" style="width:auto; padding:2px 6px; font-size:0.76rem;">
-                <option value="to">En Para (TO)</option>
-                <option value="cc">En Copia (CC)</option>
-              </select>
-            </div>
-            <div class="notif-check-row">
-              <input type="checkbox" id="notifIncludeCompound" />
-              <label for="notifIncludeCompound">Incluir procesos compuestos (ej. <em>GIC-RYC-MYF</em> coincide con <em>GIC</em>)</label>
-            </div>
-            <div class="notif-check-row">
-              <input type="checkbox" id="notifSkipSameDay" checked />
-              <label for="notifSkipSameDay">Evitar reenviar el mismo día al mismo Ítem (en lote / automático)</label>
-            </div>
-            <div class="notif-check-row">
-              <input type="checkbox" id="notifAutoOnSave" />
-              <label for="notifAutoOnSave">Enviar notificación automáticamente al guardar un registro desde el Formulario</label>
+            <div class="tpl-mode-switch">
+              <button type="button" class="tpl-mode-btn active" id="btnTplModeGroup">📦 Mensaje Agrupado (por Proceso)</button>
+              <button type="button" class="tpl-mode-btn" id="btnTplModeIndiv">📧 Mensaje Individual (1 documento)</button>
             </div>
 
-            <div style="margin:10px 0 14px;">
-              <label for="notifExtraCc" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">CC adicional opcional (separar con coma):</label>
-              <input type="text" id="notifExtraCc" class="uf-input" placeholder="ej. jefatura@sedapal.com.pe" />
+            <div id="tplGroupEditor">
+              <label for="notifGroupSubject" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Asunto (correo agrupado):</label>
+              <input type="text" id="notifGroupSubject" class="uf-input" style="margin-bottom:6px;" />
+              <div style="font-size:0.72rem; font-weight:700; color:#1e3a8a;">Variables disponibles (clic para insertar):</div>
+              <div class="var-chips-wrap" id="notifGroupVarChips"></div>
+              <label for="notifGroupBody" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Cuerpo del correo (usa <code>{{DETALLE_DOCUMENTOS}}</code> donde irá la lista):</label>
+              <textarea id="notifGroupBody" class="uf-input" rows="13" style="resize:vertical; line-height:1.45;"></textarea>
             </div>
 
-            <hr style="border:none; border-top:1px solid #cbd5e1; margin:12px 0;" />
-
-            <h3 style="font-size:0.9rem; color:#0f172a; margin-bottom:6px;">⏰ Envío automático diario (Google Apps Script)</h3>
-            <p style="font-size:0.75rem; color:#475569; margin-bottom:8px;">
-              Envía automáticamente los correos pendientes todos los días a la hora elegida, incluso con la página cerrada.
-            </p>
-            <div id="triggerStatusPill" class="trigger-status-pill">⚪ Alerta diaria desactivada</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <label for="notifAutoHour" style="font-size:0.78rem; font-weight:700;">Hora diaria:</label>
-              <select id="notifAutoHour" class="uf-select" style="width:98px;"></select>
-              <button type="button" class="btn btn-blue btn-mini" id="btnEnableTrigger">⏰ Activar / Actualizar</button>
-              <button type="button" class="btn btn-danger btn-mini" id="btnDisableTrigger">⏹ Desactivar</button>
+            <div id="tplIndivEditor" style="display:none;">
+              <label for="notifSubject" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Asunto (correo individual):</label>
+              <input type="text" id="notifSubject" class="uf-input" style="margin-bottom:6px;" />
+              <div style="font-size:0.72rem; font-weight:700; color:#1e3a8a;">Variables disponibles (clic para insertar):</div>
+              <div class="var-chips-wrap" id="notifVarChips"></div>
+              <label for="notifBody" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Cuerpo del correo:</label>
+              <textarea id="notifBody" class="uf-input" rows="13" style="resize:vertical; line-height:1.45;"></textarea>
             </div>
-            <div id="notifQuotaInfo" style="margin-top:10px; font-size:0.74rem; color:#475569;"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:9px;">
+              <button type="button" class="btn btn-mini" id="btnResetNotifTpl">↩ Restaurar textos por defecto</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1818,13 +1996,13 @@
             <thead>
               <tr>
                 <th style="width:135px;">Fecha/Hora</th>
-                <th style="width:55px;">Item</th>
+                <th style="width:65px;">Item</th>
                 <th style="width:90px;">Registro</th>
-                <th style="width:90px;">Proceso</th>
+                <th style="width:85px;">Proceso</th>
                 <th>Para</th>
                 <th>CC</th>
                 <th>Asunto</th>
-                <th style="width:90px;">Tipo</th>
+                <th style="width:105px;">Tipo</th>
                 <th style="width:80px;">Estado</th>
                 <th>Detalle</th>
               </tr>
@@ -2150,18 +2328,25 @@
       notificaciones: [],
       notifHistory: [],
       notifLastSent: {},
-      notifTrigger: { enabled: false, hour: 8 },
+      notifTrigger: { enabled: false, hour: 8, minute: 0 },
       notifConfig: {
+        groupByProcess: true,
         subject: "Recordatorio documento PENDIENTE - {{PROCESO}} | Reg. {{REGISTRO}} ({{ESTADO_PLAZO}})",
-        body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE",
+        body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención. Estas alertas se detendrán automáticamente cuando el documento pase a ATENDIDO.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE",
+        groupSubject: "Alerta {{PROCESO}}: {{TOTAL_PENDIENTES}} documento(s) PENDIENTE(S) ({{TOTAL_VENCIDOS}} vencido(s))",
+        groupBody: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el proceso {{PROCESO}} tiene {{TOTAL_PENDIENTES}} documento(s) en situación PENDIENTE ({{TOTAL_VENCIDOS}} vencido(s), {{TOTAL_HOY}} vencen hoy, {{TOTAL_PROXIMOS}} próximo(s)):\n\n{{DETALLE_DOCUMENTOS}}\n\nPor favor coordinar su pronta atención. Cada documento dejará de notificarse automáticamente cuando su situación cambie a ATENDIDO.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE",
         sendToR1: true,
         sendToR2: true,
         r2Mode: "to",
         extraCc: "",
         includeCompound: false,
+        onlyWithinDays: false,
+        daysBefore: 15,
+        repeatEveryDays: 1,
         skipSameDay: true,
         autoSendOnSave: false,
-        autoHour: 8
+        autoHour: 8,
+        autoMinute: 0
       },
       isBackupMode: false,
       backupName: "",
@@ -5565,7 +5750,9 @@
     // ==========================================
     const NOTIF_DEFAULT_TPL = {
       subject: "Recordatorio documento PENDIENTE - {{PROCESO}} | Reg. {{REGISTRO}} ({{ESTADO_PLAZO}})",
-      body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE"
+      body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención. Estas alertas se detendrán automáticamente cuando el documento pase a ATENDIDO.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE",
+      groupSubject: "Alerta {{PROCESO}}: {{TOTAL_PENDIENTES}} documento(s) PENDIENTE(S) ({{TOTAL_VENCIDOS}} vencido(s))",
+      groupBody: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el proceso {{PROCESO}} tiene {{TOTAL_PENDIENTES}} documento(s) en situación PENDIENTE ({{TOTAL_VENCIDOS}} vencido(s), {{TOTAL_HOY}} vencen hoy, {{TOTAL_PROXIMOS}} próximo(s)):\n\n{{DETALLE_DOCUMENTOS}}\n\nPor favor coordinar su pronta atención. Cada documento dejará de notificarse automáticamente cuando su situación cambie a ATENDIDO.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE"
     };
 
     const NOTIF_VARS = [
@@ -5575,10 +5762,59 @@
       "{{R1}}", "{{CORREO_R1}}", "{{R2}}", "{{CORREO_R2}}", "{{DIAS_PLAZO}}", "{{ESTADO_PLAZO}}"
     ];
 
+    const NOTIF_GROUP_VARS = [
+      "{{PROCESO}}", "{{R1}}", "{{CORREO_R1}}", "{{R2}}", "{{CORREO_R2}}",
+      "{{TOTAL_PENDIENTES}}", "{{TOTAL_VENCIDOS}}", "{{TOTAL_HOY}}", "{{TOTAL_PROXIMOS}}",
+      "{{DETALLE_DOCUMENTOS}}"
+    ];
+
     let lastFocusedNotifField = null;
+    let lastFocusedGroupField = null;
+
+    function formatHHMM(h, m) {
+      const hh = String(Math.max(0, Math.min(23, Number(h) || 0))).padStart(2, "0");
+      const mm = String(Math.max(0, Math.min(59, Number(m) || 0))).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function parseHHMM(val) {
+      const parts = String(val || "08:00").split(":");
+      return {
+        hour: Math.max(0, Math.min(23, parseInt(parts[0], 10) || 0)),
+        minute: Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0))
+      };
+    }
+
+    function setTemplateEditorTab(mode) {
+      const isGroup = mode !== "individual";
+      document.getElementById("tplGroupEditor").style.display = isGroup ? "block" : "none";
+      document.getElementById("tplIndivEditor").style.display = isGroup ? "none" : "block";
+      document.getElementById("btnTplModeGroup").classList.toggle("active", isGroup);
+      document.getElementById("btnTplModeIndiv").classList.toggle("active", !isGroup);
+    }
+
+    function buildVarChips(containerId, tokens, getTargetFn) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = "";
+      tokens.forEach(token => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "var-chip";
+        b.textContent = token;
+        b.title = `Insertar ${token}`;
+        b.addEventListener("click", () => {
+          const target = getTargetFn();
+          const start = target.selectionStart ?? target.value.length;
+          const end = target.selectionEnd ?? target.value.length;
+          target.value = target.value.slice(0, start) + token + target.value.slice(end);
+          target.focus();
+          target.setSelectionRange(start + token.length, start + token.length);
+        });
+        wrap.appendChild(b);
+      });
+    }
 
     function initNotifStaticUI() {
-      // Sub-pestañas
       document.querySelectorAll(".notif-subtab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".notif-subtab-btn").forEach(b => b.classList.toggle("active", b === btn));
@@ -5586,47 +5822,50 @@
         });
       });
 
-      // Selector de hora diaria (00:00 a 23:00)
-      const hourSel = document.getElementById("notifAutoHour");
-      hourSel.innerHTML = Array.from({ length: 24 }, (_, h) => {
-        const hh = String(h).padStart(2, "0") + ":00";
-        return `<option value="${h}">${hh}</option>`;
-      }).join("");
-      hourSel.value = "8";
-
-      // Rastrear último campo enfocado para insertar variables
       const subjEl = document.getElementById("notifSubject");
       const bodyEl = document.getElementById("notifBody");
       lastFocusedNotifField = bodyEl;
       subjEl.addEventListener("focus", () => { lastFocusedNotifField = subjEl; });
       bodyEl.addEventListener("focus", () => { lastFocusedNotifField = bodyEl; });
+      buildVarChips("notifVarChips", NOTIF_VARS, () => lastFocusedNotifField || bodyEl);
 
-      // Chips de variables dinámicas
-      const chipsWrap = document.getElementById("notifVarChips");
-      chipsWrap.innerHTML = "";
-      NOTIF_VARS.forEach(token => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "var-chip";
-        b.textContent = token;
-        b.title = `Insertar ${token}`;
-        b.addEventListener("click", () => {
-          const target = lastFocusedNotifField || bodyEl;
-          const start = target.selectionStart ?? target.value.length;
-          const end = target.selectionEnd ?? target.value.length;
-          target.value = target.value.slice(0, start) + token + target.value.slice(end);
-          target.focus();
-          target.setSelectionRange(start + token.length, start + token.length);
-        });
-        chipsWrap.appendChild(b);
+      const gSubjEl = document.getElementById("notifGroupSubject");
+      const gBodyEl = document.getElementById("notifGroupBody");
+      lastFocusedGroupField = gBodyEl;
+      gSubjEl.addEventListener("focus", () => { lastFocusedGroupField = gSubjEl; });
+      gBodyEl.addEventListener("focus", () => { lastFocusedGroupField = gBodyEl; });
+      buildVarChips("notifGroupVarChips", NOTIF_GROUP_VARS, () => lastFocusedGroupField || gBodyEl);
+
+      document.getElementById("btnTplModeGroup").addEventListener("click", () => setTemplateEditorTab("group"));
+      document.getElementById("btnTplModeIndiv").addEventListener("click", () => setTemplateEditorTab("individual"));
+
+      document.getElementById("notifGroupMode").addEventListener("change", (e) => {
+        setTemplateEditorTab(e.target.value);
       });
+
+      // Mantener sincronizados los dos selectores de hora (barra superior y tarjeta de reglas)
+      const qTime = document.getElementById("quickAutoTime");
+      const nTime = document.getElementById("notifAutoTime");
+      qTime.addEventListener("change", () => { nTime.value = qTime.value; });
+      nTime.addEventListener("change", () => { qTime.value = nTime.value; });
     }
     initNotifStaticUI();
 
     function loadNotifConfigIntoUI() {
       const c = state.notifConfig;
+      const isGroup = c.groupByProcess !== false;
+      document.getElementById("notifGroupMode").value = isGroup ? "group" : "individual";
+      setTemplateEditorTab(isGroup ? "group" : "individual");
+
       document.getElementById("notifSubject").value = c.subject || NOTIF_DEFAULT_TPL.subject;
       document.getElementById("notifBody").value = c.body || NOTIF_DEFAULT_TPL.body;
+      document.getElementById("notifGroupSubject").value = c.groupSubject || NOTIF_DEFAULT_TPL.groupSubject;
+      document.getElementById("notifGroupBody").value = c.groupBody || NOTIF_DEFAULT_TPL.groupBody;
+
+      document.getElementById("notifOnlyWithinDays").checked = c.onlyWithinDays === true;
+      document.getElementById("notifDaysBefore").value = String(c.daysBefore !== undefined ? c.daysBefore : 15);
+      document.getElementById("notifRepeatDays").value = String(Math.max(1, Number(c.repeatEveryDays) || 1));
+
       document.getElementById("notifSendR1").checked = c.sendToR1 !== false;
       document.getElementById("notifSendR2").checked = c.sendToR2 !== false;
       document.getElementById("notifR2Mode").value = c.r2Mode === "cc" ? "cc" : "to";
@@ -5635,17 +5874,26 @@
       document.getElementById("notifAutoOnSave").checked = c.autoSendOnSave === true;
       document.getElementById("notifExtraCc").value = c.extraCc || "";
 
-      const h = (state.notifTrigger && state.notifTrigger.enabled)
-        ? state.notifTrigger.hour
-        : (c.autoHour !== undefined ? c.autoHour : 8);
-      document.getElementById("notifAutoHour").value = String(h);
+      const tr = state.notifTrigger || {};
+      const h = tr.hour !== undefined ? tr.hour : (c.autoHour !== undefined ? c.autoHour : 8);
+      const m = tr.minute !== undefined ? tr.minute : (c.autoMinute !== undefined ? c.autoMinute : 0);
+      const hhmm = formatHHMM(h, m);
+      document.getElementById("quickAutoTime").value = hhmm;
+      document.getElementById("notifAutoTime").value = hhmm;
       renderTriggerStatusUI();
     }
 
     function readNotifConfigFromUI() {
+      const t = parseHHMM(document.getElementById("notifAutoTime").value || document.getElementById("quickAutoTime").value);
       return {
+        groupByProcess: document.getElementById("notifGroupMode").value !== "individual",
         subject: document.getElementById("notifSubject").value.trim() || NOTIF_DEFAULT_TPL.subject,
         body: document.getElementById("notifBody").value,
+        groupSubject: document.getElementById("notifGroupSubject").value.trim() || NOTIF_DEFAULT_TPL.groupSubject,
+        groupBody: document.getElementById("notifGroupBody").value,
+        onlyWithinDays: document.getElementById("notifOnlyWithinDays").checked,
+        daysBefore: Math.max(0, parseInt(document.getElementById("notifDaysBefore").value, 10) || 0),
+        repeatEveryDays: Math.max(1, parseInt(document.getElementById("notifRepeatDays").value, 10) || 1),
         sendToR1: document.getElementById("notifSendR1").checked,
         sendToR2: document.getElementById("notifSendR2").checked,
         r2Mode: document.getElementById("notifR2Mode").value === "cc" ? "cc" : "to",
@@ -5653,21 +5901,34 @@
         skipSameDay: document.getElementById("notifSkipSameDay").checked,
         autoSendOnSave: document.getElementById("notifAutoOnSave").checked,
         extraCc: document.getElementById("notifExtraCc").value.trim(),
-        autoHour: parseInt(document.getElementById("notifAutoHour").value, 10) || 8
+        autoHour: t.hour,
+        autoMinute: t.minute
       };
     }
 
     function renderTriggerStatusUI() {
       const pill = document.getElementById("triggerStatusPill");
-      if (!pill) return;
-      const tr = state.notifTrigger || { enabled: false, hour: 8 };
+      const qPill = document.getElementById("quickTriggerPill");
+      const tr = state.notifTrigger || { enabled: false, hour: 8, minute: 0 };
+      const hhmm = formatHHMM(tr.hour, tr.minute || 0);
       if (tr.enabled) {
-        const hh = String(tr.hour).padStart(2, "0") + ":00";
-        pill.className = "trigger-status-pill on";
-        pill.textContent = `🟢 Alerta diaria ACTIVA (todos los días ~${hh})`;
+        if (pill) {
+          pill.className = "trigger-status-pill on";
+          pill.textContent = `🟢 Envío automático ACTIVO (todos los días ~${hhmm} Hora Perú)`;
+        }
+        if (qPill) {
+          qPill.className = "ap-status-dot on";
+          qPill.textContent = `🟢 ACTIVO (~${hhmm})`;
+        }
       } else {
-        pill.className = "trigger-status-pill";
-        pill.textContent = "⚪ Alerta diaria desactivada";
+        if (pill) {
+          pill.className = "trigger-status-pill";
+          pill.textContent = "⚪ Envío automático PAUSADO";
+        }
+        if (qPill) {
+          qPill.className = "ap-status-dot";
+          qPill.textContent = "⚪ PAUSADO";
+        }
       }
     }
 
@@ -5722,6 +5983,33 @@
       return out;
     }
 
+    function renderGroupTemplateClient(tpl, rule, entries) {
+      const venc = entries.filter(e => e.plazo.cls === "vencido").length;
+      const hoy = entries.filter(e => e.plazo.cls === "hoy").length;
+      const prox = entries.filter(e => e.plazo.cls === "proximo").length;
+      const lines = entries.map((e, i) => {
+        const r = e.rec;
+        const doc = [r.tipo, r.numero].filter(Boolean).join(" ").trim() || "-";
+        const obs = r.observacion ? ` | Obs: ${r.observacion}` : "";
+        return `${i + 1}. Ítem #${r.item} | Reg: ${r.registro || "-"} | ${doc} | Remitente: ${r.remitente || "-"} | Plazo: ${r.fInicio || "-"} (${e.plazo.estado})${obs}`;
+      });
+      const map = {
+        "{{PROCESO}}": rule.proceso ?? "",
+        "{{R1}}": rule.r1 ?? "",
+        "{{CORREO_R1}}": rule.correoR1 ?? "",
+        "{{R2}}": rule.r2 ?? "",
+        "{{CORREO_R2}}": rule.correoR2 ?? "",
+        "{{TOTAL_PENDIENTES}}": String(entries.length),
+        "{{TOTAL_VENCIDOS}}": String(venc),
+        "{{TOTAL_HOY}}": String(hoy),
+        "{{TOTAL_PROXIMOS}}": String(prox),
+        "{{DETALLE_DOCUMENTOS}}": lines.join("\n")
+      };
+      let out = String(tpl || "");
+      Object.keys(map).forEach(k => { out = out.split(k).join(String(map[k])); });
+      return out;
+    }
+
     function buildRecipientsForRule(rule, cfg) {
       const toArr = [];
       const ccArr = [];
@@ -5741,14 +6029,17 @@
       const cfg = state.notifConfig;
       const rules = state.notificaciones || [];
       if (!rules.length) return [];
+      const onlyWithin = cfg.onlyWithinDays === true;
+      const daysBefore = Math.max(0, Number(cfg.daysBefore) || 0);
       const matches = [];
       state.esce.forEach(rec => {
         const sit = String(rec.situacion || "").trim().toUpperCase();
         const fPlazo = String(rec.fInicio || "").trim();
         if (sit !== "PENDIENTE" || !fPlazo) return;
+        const plazo = calcPlazoInfoClient(rec.fInicio);
+        if (onlyWithin && plazo.diff !== null && plazo.diff > daysBefore) return;
         const matchedRules = rules.filter(rl => matchProcesoClient(rec.proceso, rl.proceso, cfg.includeCompound === true));
         matchedRules.forEach(rule => {
-          const plazo = calcPlazoInfoClient(rec.fInicio);
           matches.push({ key: `${rec.item}__${rule.idProceso}`, rec, rule, plazo });
         });
       });
@@ -5758,6 +6049,81 @@
         return da - db;
       });
       return matches;
+    }
+
+    function getSituacionOptionsForDropdown() {
+      const vals = getBdValues("SITUACION");
+      const set = new Set(["PENDIENTE", "ATENDIDO", ...vals]);
+      return Array.from(set);
+    }
+
+    function getTodayDotDate() {
+      const now = new Date();
+      return `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.${now.getFullYear()}`;
+    }
+
+    async function changeSituacionFromAlertas(itemsList, newSit) {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const sitUpper = String(newSit || "").trim().toUpperCase();
+      if (!sitUpper || !itemsList.length) return;
+      const autoFillFin = document.getElementById("chkAutoFillFin") && document.getElementById("chkAutoFillFin").checked;
+      const todayDot = getTodayDotDate();
+
+      const uniqueRecs = [];
+      const seen = new Set();
+      itemsList.forEach(itemNum => {
+        const key = String(itemNum);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const rec = state.esce.find(r => String(r.item) === key);
+        if (rec) uniqueRecs.push(rec);
+      });
+      if (!uniqueRecs.length) return;
+
+      const undoChanges = [];
+      const toSave = [];
+      uniqueRecs.forEach(rec => {
+        const oldSit = String(rec.situacion || "");
+        const oldFin = String(rec.fFin || "");
+        if (oldSit.toUpperCase() === sitUpper) return;
+        rec.situacion = sitUpper;
+        undoChanges.push({ rowKey: String(rec.item), colKey: "situacion", rIdx: -1, cIdx: 7, oldVal: oldSit, newVal: sitUpper });
+        if (sitUpper === "ATENDIDO" && autoFillFin && !oldFin.trim()) {
+          rec.fFin = todayDot;
+          undoChanges.push({ rowKey: String(rec.item), colKey: "fFin", rIdx: -1, cIdx: 12, oldVal: oldFin, newVal: todayDot });
+        }
+        rec._search = Object.values(rec).join(" ").toLowerCase();
+        toSave.push(rec);
+      });
+      if (!toSave.length) return;
+
+      pushUndoAction({
+        type: "cells",
+        sheetName: "Despacho-ESCE",
+        changes: undoChanges,
+        label: `Situación → ${sitUpper} (${toSave.length} reg.)`
+      });
+
+      // Actualizar UI de inmediato
+      renderNotifPendientesTable();
+      populateTableFilterDropdowns("Despacho-ESCE");
+      renderDespachoTable("Despacho-ESCE");
+      renderCalendar();
+      updateBottomRecordCounter();
+
+      notify(`Guardando cambio de situación (${toSave.length} reg. → ${sitUpper}) en Google Sheets...`, "info");
+      try {
+        for (const rec of toSave) {
+          const payloadRec = Object.assign({}, rec);
+          delete payloadRec._search;
+          const res = await postAppsScript({ action: "upsertRegistro", sheetName: "Despacho-ESCE", data: payloadRec, copyToGC: false });
+          if (!res.ok) throw new Error(res.error || "Error al guardar");
+        }
+        const extraMsg = sitUpper === "ATENDIDO" ? " Ya no recibirán notificaciones." : "";
+        notify(`✅ ${toSave.length} registro(s) actualizado(s) a ${sitUpper} en Despacho-ESCE.${extraMsg}`, "ok");
+      } catch (err) {
+        notify("Error al guardar cambio de estado: " + err.message, "warn");
+      }
     }
 
     function updateNotifTabBadge() {
@@ -5782,7 +6148,6 @@
       document.getElementById("kpiNotifProx").textContent = `Próximos: ${prox}`;
       updateNotifTabBadge();
 
-      // Poblar filtro de procesos
       const selP = document.getElementById("fNotifProceso");
       const prevP = selP.value;
       const procs = Array.from(new Set(all.map(x => String(x.rec.proceso || "").trim().toUpperCase()).filter(Boolean))).sort();
@@ -5809,13 +6174,16 @@
 
       if (!currentPendingMatches.length) {
         const msg = !state.notificaciones.length
-          ? `No hay procesos configurados en la hoja "Notificaciones". Agrégalos en la sub-pestaña "👥 Directorio Notificaciones (R1/R2)" o en tu Google Sheets (y publica Code_Despacho_ESCE-v12.js).`
-          : `No hay documentos PENDIENTES con Fecha de Plazo otorgada que coincidan con la hoja "Notificaciones".`;
+          ? `No hay procesos configurados en la hoja "Notificaciones". Agrégalos en la pestaña "📋 Notificaciones".`
+          : `✅ No hay documentos PENDIENTES con Fecha de Plazo otorgada que coincidan con tus reglas actuales.`;
         tbody.innerHTML = `<tr><td colspan="13" style="padding:18px; text-align:center; color:#64748b;">${msg}</td></tr>`;
         return;
       }
 
+      const sitOptions = getSituacionOptionsForDropdown();
+      const optionsHtml = sitOptions.map(s => `<option value="${s}">${s}</option>`).join("");
       const frag = document.createDocumentFragment();
+
       currentPendingMatches.forEach((m, idx) => {
         const tr = document.createElement("tr");
         const lastSent = state.notifLastSent[String(m.rec.item)] || "--";
@@ -5826,14 +6194,28 @@
           <td>${[m.rec.tipo, m.rec.numero].filter(Boolean).join(" ")}</td>
           <td>${m.rec.remitente || ""}</td>
           <td><strong>${m.rec.proceso || ""}</strong></td>
-          <td><span class="plazo-badge hoy">${m.rec.situacion}</span></td>
+          <td><select class="sit-inline-select js-notif-sit" data-item="${m.rec.item}" title="Cambiar situación en Despacho-ESCE (al pasar a ATENDIDO deja de notificarse)" ${state.isBackupMode ? "disabled" : ""}>${optionsHtml}</select></td>
           <td style="font-weight:700;">${m.rec.fInicio || ""}</td>
           <td><span class="plazo-badge ${m.plazo.cls}">${m.plazo.estado}</span></td>
           <td><div style="font-weight:600;">${m.rule.r1 || "-"}</div><div style="font-size:0.71rem; color:#475569;">${m.rule.correoR1 || ""}</div></td>
           <td><div style="font-weight:600;">${m.rule.r2 || "-"}</div><div style="font-size:0.71rem; color:#475569;">${m.rule.correoR2 || ""}</div></td>
           <td style="font-size:0.72rem; color:#475569;">${lastSent}</td>
-          <td style="text-align:center;"><button type="button" class="btn btn-blue btn-mini js-notif-preview" data-idx="${idx}">👁 Editar / Enviar</button></td>
+          <td style="text-align:center;"><button type="button" class="btn btn-blue btn-mini js-notif-preview" data-idx="${idx}">👁 Ver / Enviar</button></td>
         `;
+        const sitSel = tr.querySelector(".js-notif-sit");
+        const curSit = String(m.rec.situacion || "PENDIENTE").trim().toUpperCase();
+        if (!Array.from(sitSel.options).some(o => o.value === curSit)) {
+          const opt = document.createElement("option");
+          opt.value = curSit; opt.textContent = curSit;
+          sitSel.appendChild(opt);
+        }
+        sitSel.value = curSit;
+        sitSel.addEventListener("change", async () => {
+          const nuevo = sitSel.value;
+          sitSel.classList.toggle("is-atendido", nuevo === "ATENDIDO");
+          sitSel.classList.toggle("is-otro", nuevo !== "PENDIENTE" && nuevo !== "ATENDIDO");
+          await changeSituacionFromAlertas([m.rec.item], nuevo);
+        });
         frag.appendChild(tr);
       });
       tbody.appendChild(frag);
@@ -5960,7 +6342,12 @@
       if (!payloadItems.length) return notify("No hay correos válidos para enviar.", "warn");
       showLoading("Enviando notificaciones...", `Procesando ${payloadItems.length} correo(s) vía Gmail / MailApp`);
       try {
-        const res = await postAppsScript({ action: "sendNotifications", items: payloadItems, skipSameDay });
+        const res = await postAppsScript({
+          action: "sendNotifications",
+          items: payloadItems,
+          skipSameDay,
+          repeatEveryDays: state.notifConfig.repeatEveryDays || 1
+        });
         if (!res.ok) throw new Error(res.error || "Error enviando correos");
         if (Array.isArray(res.notifHistory)) state.notifHistory = res.notifHistory;
         if (res.notifLastSent) state.notifLastSent = res.notifLastSent;
@@ -5968,7 +6355,7 @@
           document.getElementById("notifQuotaInfo").textContent = `Cuota diaria restante de correo (Google MailApp): ${res.remainingQuota} envíos.`;
         }
         renderNotificacionesModule();
-        notify(`📨 Envío completado: ${res.sentCount || 0} enviado(s), ${res.skippedCount || 0} omitido(s) (ya enviados hoy), ${res.errorCount || 0} error(es).`, res.errorCount ? "warn" : "ok");
+        notify(`📨 Envío completado: ${res.sentCount || 0} enviado(s), ${res.skippedCount || 0} omitido(s) por frecuencia, ${res.errorCount || 0} error(es).`, res.errorCount ? "warn" : "ok");
       } catch (err) {
         notify("Error al enviar notificaciones: " + err.message, "warn");
       } finally {
@@ -5980,6 +6367,7 @@
       e.preventDefault();
       if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
       const payload = [{
+        trackKey: document.getElementById("npItem").value,
         item: document.getElementById("npItem").value,
         registro: document.getElementById("npRegistro").value,
         proceso: document.getElementById("npProceso").value,
@@ -5996,10 +6384,37 @@
     function buildBatchPayloadFromMatches(list) {
       state.notifConfig = readNotifConfigFromUI();
       const cfg = state.notifConfig;
+      if (cfg.groupByProcess !== false) {
+        const grouped = new Map();
+        list.forEach(m => {
+          const gKey = m.rule.idProceso || m.rule.proceso;
+          if (!grouped.has(gKey)) grouped.set(gKey, { rule: m.rule, entries: [] });
+          grouped.get(gKey).entries.push(m);
+        });
+        const out = [];
+        grouped.forEach(g => {
+          const recips = buildRecipientsForRule(g.rule, cfg);
+          if (!recips.to) return;
+          out.push({
+            trackKey: "PROC_" + String(g.rule.proceso || "").toUpperCase(),
+            itemKeys: g.entries.map(e => String(e.rec.item)),
+            item: `${g.entries.length} doc(s)`,
+            registro: "RESUMEN",
+            proceso: g.rule.proceso || "",
+            to: recips.to,
+            cc: recips.cc,
+            subject: renderGroupTemplateClient(cfg.groupSubject || NOTIF_DEFAULT_TPL.groupSubject, g.rule, g.entries),
+            body: renderGroupTemplateClient(cfg.groupBody || NOTIF_DEFAULT_TPL.groupBody, g.rule, g.entries),
+            tipoEnvio: "MANUAL_GRUPO"
+          });
+        });
+        return out;
+      }
       return list.map(m => {
         const recips = buildRecipientsForRule(m.rule, cfg);
         return {
-          item: m.rec.item,
+          trackKey: String(m.rec.item),
+          item: String(m.rec.item),
           registro: m.rec.registro || "",
           proceso: m.rec.proceso || "",
           to: recips.to,
@@ -6018,20 +6433,35 @@
     document.getElementById("fNotifProceso").addEventListener("change", renderNotifPendientesTable);
     document.getElementById("fNotifEstado").addEventListener("change", renderNotifPendientesTable);
 
+    // Acción masiva: Marcar seleccionados como ATENDIDO
+    document.getElementById("btnMarkSelectedAtendido").addEventListener("click", async () => {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const idxs = Array.from(document.querySelectorAll(".js-notif-chk:checked")).map(c => Number(c.dataset.idx));
+      if (!idxs.length) return notify("Marca al menos un documento pendiente para pasarlo a ATENDIDO.", "warn");
+      const items = idxs.map(i => currentPendingMatches[i] && currentPendingMatches[i].rec.item).filter(Boolean);
+      const uniqueCount = new Set(items.map(String)).size;
+      if (!confirm(`¿Cambiar ${uniqueCount} documento(s) seleccionado(s) a ATENDIDO?\nSe actualizará Despacho-ESCE y dejarán de enviarse notificaciones.`)) return;
+      await changeSituacionFromAlertas(items, "ATENDIDO");
+    });
+
     document.getElementById("btnSendSelectedNotif").addEventListener("click", async () => {
       if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
       const idxs = Array.from(document.querySelectorAll(".js-notif-chk:checked")).map(c => Number(c.dataset.idx));
       if (!idxs.length) return notify("Marca al menos un registro pendiente para enviar notificación.", "warn");
       const chosen = idxs.map(i => currentPendingMatches[i]).filter(Boolean);
-      if (!confirm(`¿Enviar notificación por correo a ${chosen.length} registro(s) seleccionado(s)?`)) return;
-      await executeSendNotifications(buildBatchPayloadFromMatches(chosen), state.notifConfig.skipSameDay !== false);
+      const payload = buildBatchPayloadFromMatches(chosen);
+      const modoTxt = state.notifConfig.groupByProcess !== false ? `${payload.length} correo(s) agrupado(s) por Proceso` : `${payload.length} correo(s) individual(es)`;
+      if (!confirm(`¿Enviar ${modoTxt} por los ${chosen.length} documento(s) seleccionado(s)?`)) return;
+      await executeSendNotifications(payload, state.notifConfig.skipSameDay !== false);
     });
 
     document.getElementById("btnSendAllNotif").addEventListener("click", async () => {
       if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
       if (!currentPendingMatches.length) return notify("No hay registros pendientes en la vista actual.", "warn");
-      if (!confirm(`¿Enviar notificación por correo a los ${currentPendingMatches.length} registro(s) pendientes visibles?`)) return;
-      await executeSendNotifications(buildBatchPayloadFromMatches(currentPendingMatches), state.notifConfig.skipSameDay !== false);
+      const payload = buildBatchPayloadFromMatches(currentPendingMatches);
+      const modoTxt = state.notifConfig.groupByProcess !== false ? `${payload.length} correo(s) agrupado(s) por Proceso` : `${payload.length} correo(s) individual(es)`;
+      if (!confirm(`¿Enviar ${modoTxt} por los ${currentPendingMatches.length} documento(s) pendientes visibles?`)) return;
+      await executeSendNotifications(payload, state.notifConfig.skipSameDay !== false);
     });
 
     async function reloadNotificacionesFromServer() {
@@ -6044,6 +6474,7 @@
         state.notifHistory = Array.isArray(data.notifHistory) ? data.notifHistory : [];
         state.notifLastSent = data.notifLastSent || {};
         if (data.notifTrigger) state.notifTrigger = data.notifTrigger;
+        loadNotifConfigIntoUI();
         renderNotificacionesModule();
         notify(`Notificaciones actualizadas (${state.notificaciones.length} reglas, ${getPendingNotifications().length} pendientes).`, "ok");
       } catch (err) {
@@ -6055,60 +6486,100 @@
     document.getElementById("btnReloadNotif").addEventListener("click", reloadNotificacionesFromServer);
     document.getElementById("btnReloadNotifHist").addEventListener("click", reloadNotificacionesFromServer);
 
-    document.getElementById("btnSaveNotifCfg").addEventListener("click", async () => {
+    async function saveNotifConfigToServer() {
       state.notifConfig = readNotifConfigFromUI();
       showLoading("Guardando configuración...", "Actualizando notif_config en hoja configuracion");
       try {
         const res = await postAppsScript({ action: "saveConfig", key: "notif_config", value: state.notifConfig, hoja: "Notificaciones" });
         if (!res.ok) throw new Error(res.error || "Error al guardar");
         renderNotifPendientesTable();
-        notify("Plantilla y opciones de notificaciones guardadas en Google Sheets.", "ok");
+        notify("✅ Plantilla y reglas de notificaciones guardadas en Google Sheets.", "ok");
       } catch (err) {
         notify("Error al guardar configuración de notificaciones: " + err.message, "warn");
       } finally {
         hideLoading();
       }
-    });
+    }
+    document.getElementById("btnSaveNotifCfg").addEventListener("click", saveNotifConfigToServer);
+    document.getElementById("btnSaveNotifCfgTop").addEventListener("click", saveNotifConfigToServer);
 
     document.getElementById("btnResetNotifTpl").addEventListener("click", () => {
       document.getElementById("notifSubject").value = NOTIF_DEFAULT_TPL.subject;
       document.getElementById("notifBody").value = NOTIF_DEFAULT_TPL.body;
-      notify("Plantilla restaurada (presiona Guardar Plantilla y Opciones para confirmarla en Drive).", "info");
+      document.getElementById("notifGroupSubject").value = NOTIF_DEFAULT_TPL.groupSubject;
+      document.getElementById("notifGroupBody").value = NOTIF_DEFAULT_TPL.groupBody;
+      notify("Textos restaurados (presiona Guardar Mensaje para confirmarlos en Drive).", "info");
     });
 
-    document.getElementById("notifIncludeCompound").addEventListener("change", () => {
-      state.notifConfig.includeCompound = document.getElementById("notifIncludeCompound").checked;
-      renderNotifPendientesTable();
+    ["notifIncludeCompound", "notifOnlyWithinDays", "notifDaysBefore"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        state.notifConfig = readNotifConfigFromUI();
+        renderNotifPendientesTable();
+      });
     });
 
-    document.getElementById("btnEnableTrigger").addEventListener("click", async () => {
-      const hour = parseInt(document.getElementById("notifAutoHour").value, 10) || 8;
+    async function activateDailyTrigger(timeStr) {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const { hour, minute } = parseHHMM(timeStr);
+      const hhmm = formatHHMM(hour, minute);
+      document.getElementById("quickAutoTime").value = hhmm;
+      document.getElementById("notifAutoTime").value = hhmm;
       state.notifConfig = readNotifConfigFromUI();
-      showLoading("Configurando alerta diaria...", `Programando envío automático todos los días a las ${String(hour).padStart(2, "0")}:00`);
+      showLoading("Iniciando envío automático diario...", `Guardando reglas y programando alerta diaria ~${hhmm} Hora Perú`);
       try {
         await postAppsScript({ action: "saveConfig", key: "notif_config", value: state.notifConfig, hoja: "Notificaciones" });
-        const res = await postAppsScript({ action: "setNotifTrigger", enabled: true, hour });
+        const res = await postAppsScript({ action: "setNotifTrigger", enabled: true, hour, minute });
         if (!res.ok) throw new Error(res.error || "Error activando alerta automática");
-        state.notifTrigger = res.trigger || { enabled: true, hour };
+        state.notifTrigger = res.trigger || { enabled: true, hour, minute };
         renderTriggerStatusUI();
-        notify(`⏰ Alerta automática diaria activada (~${String(hour).padStart(2, "0")}:00).`, "ok");
+        notify(`🟢 Envío automático diario ACTIVADO (~${hhmm} Hora Perú). Se detendrá por documento cuando pase a ATENDIDO.`, "ok");
       } catch (err) {
-        notify("Error al activar alerta automática: " + err.message, "warn");
+        notify("Error al activar envío automático: " + err.message, "warn");
       } finally {
         hideLoading();
       }
-    });
+    }
 
-    document.getElementById("btnDisableTrigger").addEventListener("click", async () => {
-      showLoading("Desactivando alerta diaria...", "Eliminando disparador en Google Apps Script");
+    async function disableDailyTrigger() {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      showLoading("Deteniendo envío automático...", "Pausando disparador diario en Google Apps Script");
       try {
-        const res = await postAppsScript({ action: "setNotifTrigger", enabled: false, hour: 8 });
-        if (!res.ok) throw new Error(res.error || "Error desactivando alerta");
-        state.notifTrigger = res.trigger || { enabled: false, hour: 8 };
+        const t = parseHHMM(document.getElementById("quickAutoTime").value);
+        const res = await postAppsScript({ action: "setNotifTrigger", enabled: false, hour: t.hour, minute: t.minute });
+        if (!res.ok) throw new Error(res.error || "Error deteniendo alerta");
+        state.notifTrigger = res.trigger || { enabled: false, hour: t.hour, minute: t.minute };
         renderTriggerStatusUI();
-        notify("⏹ Alerta automática diaria desactivada.", "info");
+        notify("⚪ Envío automático diario DETENIDO / PAUSADO.", "info");
       } catch (err) {
-        notify("Error al desactivar alerta: " + err.message, "warn");
+        notify("Error al detener envío automático: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    document.getElementById("btnQuickStartAuto").addEventListener("click", () => activateDailyTrigger(document.getElementById("quickAutoTime").value));
+    document.getElementById("btnQuickStopAuto").addEventListener("click", disableDailyTrigger);
+    document.getElementById("btnEnableTrigger").addEventListener("click", () => activateDailyTrigger(document.getElementById("notifAutoTime").value));
+    document.getElementById("btnDisableTrigger").addEventListener("click", disableDailyTrigger);
+
+    document.getElementById("btnRunAutoNow").addEventListener("click", async () => {
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
+      state.notifConfig = readNotifConfigFromUI();
+      if (!confirm("Se guardarán tus reglas actuales y se ejecutará el envío automático ahora mismo. ¿Continuar?")) return;
+      showLoading("Ejecutando envío automático...", "Guardando reglas y enviando correos pendientes");
+      try {
+        await postAppsScript({ action: "saveConfig", key: "notif_config", value: state.notifConfig, hoja: "Notificaciones" });
+        const res = await postAppsScript({ action: "runAutoNotificationsNow", skipSameDay: state.notifConfig.skipSameDay !== false });
+        if (!res.ok) throw new Error(res.error || "Error ejecutando envío");
+        if (Array.isArray(res.notifHistory)) state.notifHistory = res.notifHistory;
+        if (res.notifLastSent) state.notifLastSent = res.notifLastSent;
+        if (res.remainingQuota !== undefined) {
+          document.getElementById("notifQuotaInfo").textContent = `Cuota diaria restante de correo (Google MailApp): ${res.remainingQuota} envíos.`;
+        }
+        renderNotificacionesModule();
+        notify(`🚀 Envío automático ejecutado: ${res.sentCount || 0} enviado(s), ${res.skippedCount || 0} omitido(s), ${res.errorCount || 0} error(es).`, res.errorCount ? "warn" : "ok");
+      } catch (err) {
+        notify("Error al ejecutar envío automático: " + err.message, "warn");
       } finally {
         hideLoading();
       }
@@ -6154,7 +6625,8 @@
       const payload = matched.map(rule => {
         const recips = buildRecipientsForRule(rule, cfg);
         return {
-          item: rec.item,
+          trackKey: String(rec.item),
+          item: String(rec.item),
           registro: rec.registro || "",
           proceso: rec.proceso || "",
           to: recips.to,
@@ -6166,7 +6638,12 @@
       }).filter(x => x.to);
       if (payload.length) {
         try {
-          const res = await postAppsScript({ action: "sendNotifications", items: payload, skipSameDay: cfg.skipSameDay !== false });
+          const res = await postAppsScript({
+            action: "sendNotifications",
+            items: payload,
+            skipSameDay: cfg.skipSameDay !== false,
+            repeatEveryDays: cfg.repeatEveryDays || 1
+          });
           if (res.ok && res.sentCount > 0) {
             if (Array.isArray(res.notifHistory)) state.notifHistory = res.notifHistory;
             if (res.notifLastSent) state.notifLastSent = res.notifLastSent;
@@ -6175,7 +6652,6 @@
         } catch (_) {}
       }
     }
-
 
     // ==========================================
     // HOJA EXCEL EDITABLE: NOTIFICACIONES (idProceso, Proceso, R1, correoR1, R2, correoR2)
