@@ -286,6 +286,8 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    table.excel-table td.editing-cell,
+    table.excel-table td.editing-cell input,
     table.anexo-raw-table td.editing-cell,
     table.anexo-raw-table td.editing-cell input {
       user-select: text;
@@ -303,6 +305,7 @@
       outline: 1.5px solid #2563eb;
       outline-offset: -1px;
     }
+    table.excel-table td.editing-cell,
     table.anexo-raw-table td.editing-cell {
       padding: 0 !important;
       overflow: visible !important;
@@ -956,6 +959,226 @@
     }
     .inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
     .inline-form .fg { display: flex; flex-direction: column; gap: 4px; }
+
+    /* Resaltado de registros duplicados en rojo */
+    table.excel-table td.cell-duplicate-reg {
+      background-color: #fecaca !important;
+      color: #991b1b !important;
+      font-weight: 700 !important;
+      box-shadow: inset 0 0 0 1px #ef4444;
+    }
+    .btn-dup-active {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #991b1b !important;
+    }
+    .btn-dup-active:hover:not(:disabled) {
+      background: #b91c1c !important;
+    }
+
+    /* Calendario: Fecha inicial (plazo), Fecha final (cumplimiento), Ambos */
+    .cal-table td.has-inicio {
+      background: #bae6fd;
+      font-weight: 700;
+      color: #0c4a6e;
+      border-color: #0284c7;
+    }
+    .cal-table td.has-inicio:hover {
+      background: #7dd3fc;
+      outline: 2px solid #0369a1;
+    }
+    .cal-table td.has-both {
+      background: linear-gradient(135deg, #bae6fd 50%, #ffff00 50%);
+      font-weight: 800;
+      color: #0f172a;
+      border-color: #15803d;
+    }
+    .cal-table td.has-both:hover {
+      outline: 2px solid #15803d;
+    }
+    .cal-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #334155;
+      margin-left: 4px;
+    }
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cal-leg-box {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid #475569;
+      display: inline-block;
+    }
+
+    /* Módulo de Notificaciones */
+    .notif-tab-badge {
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.67rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+    .notif-subtabs {
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--excel-border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      margin-bottom: 7px;
+    }
+    .notif-subtab-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .notif-subtab-btn:hover { background: #eff6ff; border-color: #2563eb; }
+    .notif-subtab-btn.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1e40af;
+    }
+    .notif-subpanel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .notif-subpanel.active { display: flex; }
+    .notif-kpi-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-left: auto;
+    }
+    .notif-kpi {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .notif-kpi.red { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .notif-kpi.amber { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .notif-kpi.green { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .plazo-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .plazo-badge.vencido { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .plazo-badge.hoy { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
+    .plazo-badge.proximo { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+    .notif-tpl-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 12px;
+      overflow-y: auto;
+      padding-bottom: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 960px) { .notif-tpl-grid { grid-template-columns: 1fr; } }
+    .var-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 10px;
+    }
+    .var-chip {
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: Consolas, monospace;
+    }
+    .var-chip:hover {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+    table.notif-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+    table.notif-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 7px 8px;
+      text-align: left;
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      font-size: 0.75rem;
+    }
+    table.notif-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    table.notif-table tbody tr:nth-child(even) td { background: #f8fafc; }
+    table.notif-table tbody tr:hover td { background: #eff6ff; }
+    .notif-check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 7px;
+      font-size: 0.81rem;
+      color: #0f172a;
+    }
+    .notif-check-row label { cursor: pointer; font-weight: 600; }
+    .trigger-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .trigger-status-pill.on {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #4ade80;
+    }
+
     .inline-form label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
   </style>
 </head>
@@ -995,6 +1218,11 @@
       <button class="btn btn-danger" id="btnDeleteSelected" title="Eliminar el registro seleccionado">🗑️ Eliminar</button>
       <button class="btn btn-success" id="btnExportActiveXlsx">📥 Exportar (.xlsx)</button>
       <button class="btn" id="btnClearAllFilters">🧹 Limpiar Filtros</button>
+
+      <div class="tool-sep"></div>
+
+      <button class="btn" id="btnUndo" disabled title="Deshacer último cambio (Ctrl+Z)">↩ Deshacer</button>
+      <button class="btn" id="btnRedo" disabled title="Rehacer cambio (Ctrl+Y)">↪ Rehacer</button>
 
       <div class="tool-sep"></div>
 
@@ -1055,12 +1283,12 @@
         </select>
       </div>
 
-      <div class="tool-group">
+      <div class="tool-group" title="Color de fondo (se aplica al instante en la celda/rango seleccionado)">
         <label for="fmtBg">Fondo:</label>
         <input type="color" id="fmtBg" value="#fff59d" />
       </div>
 
-      <div class="tool-group">
+      <div class="tool-group" title="Color de texto (se aplica al instante en la celda/rango seleccionado)">
         <label for="fmtText">Texto:</label>
         <input type="color" id="fmtText" value="#0f172a" />
       </div>
@@ -1077,6 +1305,8 @@
       <button class="btn btn-mini" id="btnFormatPainter" title="Copiar formato de la celda seleccionada y pegarlo con un clic en otra celda">🖌️ Copiar formato</button>
       <button class="btn btn-primary btn-mini" id="btnApplyFmt">🎨 Aplicar y Guardar</button>
       <button class="btn btn-mini" id="btnClearFmt">✖ Quitar formato</button>
+      <div class="tool-sep"></div>
+      <button class="btn btn-mini" id="btnToggleDuplicates" title="Resalta en rojo y filtra los N° de Registro duplicados en la hoja activa">🔴 Ver registros duplicados</button>
 
       <span id="activeFilterChip" style="font-size:0.76rem; font-weight:700; color:#1d4ed8; margin-left:auto;"></span>
     </div>
@@ -1093,6 +1323,14 @@
         <select id="fEsceTipo"><option value="">Tipo: Todos</option></select>
         <select id="fEsceSituacion"><option value="">Situación: Todas</option></select>
         <select id="fEsceProc"><option value="">Procedencia: Todas</option></select>
+        <select id="fEsceDup" title="Filtrar por N° de Registro duplicado">
+          <option value="">Duplicados: Todos</option>
+          <option value="dup">🔴 Solo duplicados</option>
+          <option value="unique">✅ Solo únicos</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.76rem; font-weight:600; color:#991b1b; cursor:pointer; white-space:nowrap;">
+          <input type="checkbox" id="chkEsceMarkDup" /> Resaltar dup.
+        </label>
       </div>
       <div class="excel-grid-wrap" id="wrapEsce">
         <table class="excel-table zebra" id="tableEsce" data-sheet-name="Despacho-ESCE">
@@ -1110,8 +1348,8 @@
               <th data-col="procedencia">Procedencia ⇅<span class="col-resizer"></span></th>
               <th data-col="observacion">Observación ⇅<span class="col-resizer"></span></th>
               <th data-col="atendidoPor">Atendido por ⇅<span class="col-resizer"></span></th>
-              <th data-col="fInicio">F. INICIO ⇅<span class="col-resizer"></span></th>
-              <th data-col="fFin">F. FINAL ⇅<span class="col-resizer"></span></th>
+              <th data-col="fInicio" title="Fecha de Plazo otorgada / Fecha de inicio (Col L)">F. Plazo / Inicio ⇅<span class="col-resizer"></span></th>
+              <th data-col="fFin" title="Fecha de Cumplimiento Real / Fecha final (Col M)">F. Cumpl. / Final ⇅<span class="col-resizer"></span></th>
             </tr>
           </thead>
           <tbody id="tbodyEsce"></tbody>
@@ -1144,6 +1382,14 @@
         <select id="fGcTipo"><option value="">Tipo: Todos</option></select>
         <select id="fGcSituacion"><option value="">Situación: Todas</option></select>
         <select id="fGcProc"><option value="">Procedencia: Todas</option></select>
+        <select id="fGcDup" title="Filtrar por N° de Registro duplicado">
+          <option value="">Duplicados: Todos</option>
+          <option value="dup">🔴 Solo duplicados</option>
+          <option value="unique">✅ Solo únicos</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.76rem; font-weight:600; color:#991b1b; cursor:pointer; white-space:nowrap;">
+          <input type="checkbox" id="chkGcMarkDup" /> Resaltar dup.
+        </label>
       </div>
       <div class="excel-grid-wrap" id="wrapGc">
         <table class="excel-table zebra" id="tableGc" data-sheet-name="Despacho-GC">
@@ -1192,10 +1438,23 @@
     <section id="sheet-calendario" class="sheet-panel">
       <div class="calendar-toolbar">
         <strong>Año:</strong>
-        <input type="number" id="calAnio" value="2026" min="2000" max="2100" class="uf-input" style="width:82px; padding:3px 6px;" />
-        <button class="btn btn-blue btn-mini" id="btnPushCalSheet">☁️ Actualizar hoja Calendario en Google Sheets</button>
+        <input type="number" id="calAnio" value="2026" min="2000" max="2100" class="uf-input" style="width:76px; padding:3px 6px;" />
+        <div class="tool-group" title="Elige qué campo de fecha mostrar en el calendario">
+          <label for="calDateMode">Mostrar:</label>
+          <select id="calDateMode">
+            <option value="both" selected>Ambos (Inicio y Final)</option>
+            <option value="inicio">Solo F. Plazo / Inicio (Col L)</option>
+            <option value="fin">Solo F. Cumpl. / Final (Col M)</option>
+          </select>
+        </div>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="cal-leg-box" style="background:#bae6fd; border-color:#0284c7;"></span> Inicio/Plazo</span>
+          <span class="cal-legend-item"><span class="cal-leg-box" style="background:#ffff00; border-color:#ca8a04;"></span> Final/Cumpl.</span>
+          <span class="cal-legend-item"><span class="cal-leg-box" style="background:linear-gradient(135deg,#bae6fd 50%,#ffff00 50%); border-color:#15803d;"></span> Ambos</span>
+        </div>
+        <button class="btn btn-blue btn-mini" id="btnPushCalSheet">☁️ Actualizar hoja Calendario</button>
         <div class="tool-sep"></div>
-        <strong style="font-size:0.76rem;">Analizar mes(es):</strong>
+        <strong style="font-size:0.76rem;">Mes(es):</strong>
         <div id="calMonthPills" class="month-pills"></div>
         <button class="btn btn-mini" id="btnCalAllMonths" title="Mostrar los 12 meses">Todos (12)</button>
       </div>
@@ -1365,6 +1624,279 @@
         <table class="anexo-raw-table" id="tableAnexSec" data-sheet-name="ANEX - SEC"><colgroup id="colgroupAnexSec"></colgroup><thead id="theadAnexSec"></thead><tbody id="tbodyAnexSec"></tbody></table>
       </div>
     </section>
+
+    <!-- HOJA 9: NOTIFICACIONES -->
+    <section id="sheet-notificaciones" class="sheet-panel">
+      <div class="notif-subtabs">
+        <button type="button" class="notif-subtab-btn active" data-sub="notifSub-pendientes">📋 Pendientes por notificar</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-plantilla">✏️ Plantilla y Automatización</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-directorio">👥 Directorio Notificaciones (R1/R2)</button>
+        <button type="button" class="notif-subtab-btn" data-sub="notifSub-historial">📜 Historial de envíos</button>
+        <div class="notif-kpi-strip" id="notifKpiStrip">
+          <span class="notif-kpi" id="kpiNotifTotal">Pendientes: 0</span>
+          <span class="notif-kpi red" id="kpiNotifVenc">Vencidos: 0</span>
+          <span class="notif-kpi amber" id="kpiNotifHoy">Hoy: 0</span>
+          <span class="notif-kpi green" id="kpiNotifProx">Próximos: 0</span>
+        </div>
+      </div>
+
+      <!-- SUB 1: PENDIENTES -->
+      <div id="notifSub-pendientes" class="notif-subpanel active">
+        <div class="filter-bar">
+          <input type="text" id="searchNotifPend" placeholder="🔎 Buscar en pendientes (registro, remitente, proceso, R1, R2)..." style="min-width:220px; flex:1;" />
+          <select id="fNotifProceso"><option value="">Proceso: Todos</option></select>
+          <select id="fNotifEstado">
+            <option value="">Plazo: Todos</option>
+            <option value="vencido">🔴 Vencidos</option>
+            <option value="hoy">🟡 Vencen hoy</option>
+            <option value="proximo">🟢 Próximos</option>
+          </select>
+          <button type="button" class="btn" id="btnReloadNotif" title="Recargar hoja Notificaciones e historial desde Google Sheets">🔄 Recargar</button>
+          <button type="button" class="btn btn-blue" id="btnSendSelectedNotif">📨 Enviar a seleccionados</button>
+          <button type="button" class="btn btn-primary" id="btnSendAllNotif">🚀 Enviar todos los pendientes</button>
+        </div>
+        <div class="excel-grid-wrap">
+          <table class="notif-table">
+            <thead>
+              <tr>
+                <th style="width:34px; text-align:center;"><input type="checkbox" id="chkNotifAll" title="Seleccionar todos" /></th>
+                <th style="width:55px;">Item</th>
+                <th style="width:95px;">Registro</th>
+                <th style="width:120px;">Tipo / N°</th>
+                <th style="width:150px;">Remitente</th>
+                <th style="width:95px;">Proceso</th>
+                <th style="width:88px;">Situación</th>
+                <th style="width:95px;">F. Plazo Otorg.</th>
+                <th style="width:130px;">Estado Plazo</th>
+                <th>R1 (correoR1)</th>
+                <th>R2 (correoR2)</th>
+                <th style="width:115px;">Último envío</th>
+                <th style="width:125px; text-align:center;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNotifPend"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB 2: PLANTILLA Y AUTOMATIZACIÓN -->
+      <div id="notifSub-plantilla" class="notif-subpanel">
+        <div class="notif-tpl-grid">
+          <div class="card-box" style="margin-bottom:0;">
+            <h3 style="font-size:0.92rem; color:#0f172a; margin-bottom:8px;">✉️ Personalizar mensaje del correo</h3>
+            <p style="font-size:0.76rem; color:#475569; margin-bottom:8px;">
+              Escribe texto libre y haz clic en cualquier campo de abajo para insertarlo donde esté el cursor (en Asunto o Cuerpo).
+            </p>
+            <label for="notifSubject" style="font-size:0.77rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Asunto:</label>
+            <input type="text" id="notifSubject" class="uf-input" style="margin-bottom:8px;" />
+
+            <div style="font-size:0.74rem; font-weight:700; color:#1e3a8a;">Campos disponibles (clic para insertar):</div>
+            <div class="var-chips-wrap" id="notifVarChips"></div>
+
+            <label for="notifBody" style="font-size:0.77rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">Mensaje / Cuerpo del correo:</label>
+            <textarea id="notifBody" class="uf-input" rows="12" style="resize:vertical; line-height:1.45;"></textarea>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" class="btn btn-primary" id="btnSaveNotifCfg">💾 Guardar Plantilla y Opciones</button>
+              <button type="button" class="btn" id="btnResetNotifTpl">↩ Restaurar texto por defecto</button>
+            </div>
+          </div>
+
+          <div class="card-box" style="margin-bottom:0;">
+            <h3 style="font-size:0.92rem; color:#0f172a; margin-bottom:8px;">⚙️ Reglas de envío y destinatarios</h3>
+            <p style="font-size:0.75rem; color:#475569; margin-bottom:10px;">
+              Criterio activo: <strong>Proceso</strong> en <em>Despacho-ESCE</em> igual a <strong>Proceso</strong> en <em>Notificaciones</em> + <strong>Situación = PENDIENTE</strong> + <strong>Fecha de Plazo otorgada / Inicio</strong> con valor.
+            </p>
+
+            <div class="notif-check-row">
+              <input type="checkbox" id="notifSendR1" checked />
+              <label for="notifSendR1">Enviar a R1 (<code>correoR1</code>)</label>
+            </div>
+            <div class="notif-check-row">
+              <input type="checkbox" id="notifSendR2" checked />
+              <label for="notifSendR2">Enviar a R2 (<code>correoR2</code>)</label>
+              <select id="notifR2Mode" class="uf-select" style="width:auto; padding:2px 6px; font-size:0.76rem;">
+                <option value="to">En Para (TO)</option>
+                <option value="cc">En Copia (CC)</option>
+              </select>
+            </div>
+            <div class="notif-check-row">
+              <input type="checkbox" id="notifIncludeCompound" />
+              <label for="notifIncludeCompound">Incluir procesos compuestos (ej. <em>GIC-RYC-MYF</em> coincide con <em>GIC</em>)</label>
+            </div>
+            <div class="notif-check-row">
+              <input type="checkbox" id="notifSkipSameDay" checked />
+              <label for="notifSkipSameDay">Evitar reenviar el mismo día al mismo Ítem (en lote / automático)</label>
+            </div>
+            <div class="notif-check-row">
+              <input type="checkbox" id="notifAutoOnSave" />
+              <label for="notifAutoOnSave">Enviar notificación automáticamente al guardar un registro desde el Formulario</label>
+            </div>
+
+            <div style="margin:10px 0 14px;">
+              <label for="notifExtraCc" style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:3px;">CC adicional opcional (separar con coma):</label>
+              <input type="text" id="notifExtraCc" class="uf-input" placeholder="ej. jefatura@sedapal.com.pe" />
+            </div>
+
+            <hr style="border:none; border-top:1px solid #cbd5e1; margin:12px 0;" />
+
+            <h3 style="font-size:0.9rem; color:#0f172a; margin-bottom:6px;">⏰ Envío automático diario (Google Apps Script)</h3>
+            <p style="font-size:0.75rem; color:#475569; margin-bottom:8px;">
+              Envía automáticamente los correos pendientes todos los días a la hora elegida, incluso con la página cerrada.
+            </p>
+            <div id="triggerStatusPill" class="trigger-status-pill">⚪ Alerta diaria desactivada</div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="notifAutoHour" style="font-size:0.78rem; font-weight:700;">Hora diaria:</label>
+              <select id="notifAutoHour" class="uf-select" style="width:98px;"></select>
+              <button type="button" class="btn btn-blue btn-mini" id="btnEnableTrigger">⏰ Activar / Actualizar</button>
+              <button type="button" class="btn btn-danger btn-mini" id="btnDisableTrigger">⏹ Desactivar</button>
+            </div>
+            <div id="notifQuotaInfo" style="margin-top:10px; font-size:0.74rem; color:#475569;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: DIRECTORIO NOTIFICACIONES (R1/R2) -->
+      <div id="notifSub-directorio" class="notif-subpanel">
+        <div class="card-box">
+          <form id="notifRuleForm" class="inline-form">
+            <div class="fg" style="width:82px;">
+              <label for="nrId">idProceso</label>
+              <input type="text" id="nrId" class="uf-input" placeholder="Auto" />
+            </div>
+            <div class="fg" style="width:120px;">
+              <label for="nrProceso">Proceso *</label>
+              <input type="text" id="nrProceso" class="uf-input" placeholder="Ej. GIC" required />
+            </div>
+            <div class="fg" style="min-width:155px; flex:1;">
+              <label for="nrR1">R1 (Nombre)</label>
+              <input type="text" id="nrR1" class="uf-input" placeholder="Ej. Alfredo Mendoza" />
+            </div>
+            <div class="fg" style="min-width:190px; flex:1;">
+              <label for="nrCorreoR1">correoR1</label>
+              <input type="email" id="nrCorreoR1" class="uf-input" placeholder="correo1@sedapal.com.pe" />
+            </div>
+            <div class="fg" style="min-width:155px; flex:1;">
+              <label for="nrR2">R2 (Nombre)</label>
+              <input type="text" id="nrR2" class="uf-input" placeholder="Ej. Ana Maria Moreno" />
+            </div>
+            <div class="fg" style="min-width:190px; flex:1;">
+              <label for="nrCorreoR2">correoR2</label>
+              <input type="email" id="nrCorreoR2" class="uf-input" placeholder="correo2@sedapal.com.pe" />
+            </div>
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <button type="button" class="btn" id="btnClearNotifRule">Limpiar</button>
+            <button type="button" class="btn btn-blue" id="btnGoNotifExcel" title="Abrir la hoja Notificaciones en modo Excel editable con formato">📋 Vista Excel editable</button>
+          </form>
+        </div>
+        <div class="excel-grid-wrap">
+          <table class="notif-table">
+            <thead>
+              <tr>
+                <th style="width:90px;">idProceso</th>
+                <th style="width:130px;">Proceso</th>
+                <th>R1</th>
+                <th>correoR1</th>
+                <th>R2</th>
+                <th>correoR2</th>
+                <th style="width:120px; text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNotifRules"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB 4: HISTORIAL -->
+      <div id="notifSub-historial" class="notif-subpanel">
+        <div class="filter-bar">
+          <span style="font-size:0.8rem; font-weight:700; color:#334155;">Últimos 100 envíos registrados en <code>Historial_Notificaciones</code></span>
+          <button type="button" class="btn btn-mini" id="btnReloadNotifHist" style="margin-left:auto;">🔄 Actualizar historial</button>
+        </div>
+        <div class="excel-grid-wrap">
+          <table class="notif-table">
+            <thead>
+              <tr>
+                <th style="width:135px;">Fecha/Hora</th>
+                <th style="width:55px;">Item</th>
+                <th style="width:90px;">Registro</th>
+                <th style="width:90px;">Proceso</th>
+                <th>Para</th>
+                <th>CC</th>
+                <th>Asunto</th>
+                <th style="width:90px;">Tipo</th>
+                <th style="width:80px;">Estado</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNotifHist"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 10: NOTIFICACIONES (VISTA EXCEL EDITABLE DIRECTA) -->
+    <section id="sheet-notif-excel" class="sheet-panel">
+      <div class="anexo-header-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:#0f172a; font-size:0.9rem;">📋 Notificaciones (Hoja Excel)</strong>
+          <span class="anexo-edit-hint">✏️ Doble clic para editar | Arrastra para seleccionar | Ctrl+C/V/X/Supr y formato habilitados</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="filterNotifExcel" class="uf-input" placeholder="🔎 Filtrar Notificaciones..." style="width:210px;" />
+          <button type="button" class="btn btn-danger btn-mini" id="btnDelNotifExcelRow" title="Eliminar la fila seleccionada de la hoja Notificaciones">🗑️ Eliminar fila</button>
+          <button type="button" class="btn btn-mini" id="btnReloadNotifExcel" title="Recargar hoja Notificaciones desde Google Sheets">🔄 Recargar</button>
+          <button type="button" class="btn btn-blue btn-mini" id="btnGoNotifCenter" title="Ir al panel de alertas, plantilla y envío de correos">🔔 Envíos y Plantilla</button>
+        </div>
+      </div>
+
+      <div class="card-box" style="padding:8px 12px; margin-bottom:7px;">
+        <form id="notifExcelAddForm" class="inline-form" style="gap:7px;">
+          <div class="fg" style="width:76px;">
+            <label for="neId">idProceso</label>
+            <input type="text" id="neId" class="uf-input" placeholder="Auto" />
+          </div>
+          <div class="fg" style="width:115px;">
+            <label for="neProceso">Proceso *</label>
+            <input type="text" id="neProceso" class="uf-input" placeholder="Ej. GIC" required />
+          </div>
+          <div class="fg" style="min-width:140px; flex:1;">
+            <label for="neR1">R1</label>
+            <input type="text" id="neR1" class="uf-input" placeholder="Nombre responsable 1" />
+          </div>
+          <div class="fg" style="min-width:175px; flex:1;">
+            <label for="neCorreoR1">correoR1</label>
+            <input type="email" id="neCorreoR1" class="uf-input" placeholder="correo1@sedapal.com.pe" />
+          </div>
+          <div class="fg" style="min-width:140px; flex:1;">
+            <label for="neR2">R2</label>
+            <input type="text" id="neR2" class="uf-input" placeholder="Nombre responsable 2" />
+          </div>
+          <div class="fg" style="min-width:175px; flex:1;">
+            <label for="neCorreoR2">correoR2</label>
+            <input type="email" id="neCorreoR2" class="uf-input" placeholder="correo2@sedapal.com.pe" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btnAddNotifExcelRow">➕ Agregar fila</button>
+        </form>
+      </div>
+
+      <div class="excel-grid-wrap" id="wrapNotifExcel">
+        <table class="excel-table zebra" id="tableNotifExcel" data-sheet-name="Notificaciones">
+          <colgroup id="colgroupNotifExcel"></colgroup>
+          <thead>
+            <tr>
+              <th data-col="idProceso">idProceso<span class="col-resizer"></span></th>
+              <th data-col="proceso">Proceso<span class="col-resizer"></span></th>
+              <th data-col="r1">R1<span class="col-resizer"></span></th>
+              <th data-col="correoR1">correoR1<span class="col-resizer"></span></th>
+              <th data-col="r2">R2<span class="col-resizer"></span></th>
+              <th data-col="correoR2">correoR2<span class="col-resizer"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyNotifExcel"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- BARRA INFERIOR: PESTAÑAS MOVIBLES + CONTADOR DE REGISTROS + GUARDAR ORDEN -->
@@ -1378,6 +1910,8 @@
       <button class="sheet-tab" draggable="true" data-sheet="sheet-anexo1">⋮⋮ Anexo 1</button>
       <button class="sheet-tab" draggable="true" data-sheet="sheet-anexo">⋮⋮ Anexo</button>
       <button class="sheet-tab" draggable="true" data-sheet="sheet-anexsec">⋮⋮ ANEX - SEC</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-notif-excel">⋮⋮ 📋 Notificaciones</button>
+      <button class="sheet-tab" draggable="true" data-sheet="sheet-notificaciones">⋮⋮ 🔔 Alertas <span id="tabNotifBadge" class="notif-tab-badge" style="display:none;">0</span></button>
     </div>
     <div class="tabs-right-info">
       <span id="bottomRecordCounter" class="record-counter-pill">Registros: 0</span>
@@ -1453,9 +1987,9 @@
         <div class="uf-yellow-thin"></div>
 
         <div class="uf-grid-2">
-          <div class="uf-label">F. INICIO</div>
+          <div class="uf-label" title="Fecha de Plazo otorgada / Fecha de inicio (Col L)">F. Plazo / Ini.</div>
           <input type="date" id="txtFInicio" class="uf-input" />
-          <div class="uf-label">F. FINAL</div>
+          <div class="uf-label" title="Fecha de Cumplimiento Real / Fecha final (Col M)">F. Cumpl. / Fin</div>
           <input type="date" id="txtFFin" class="uf-input" />
         </div>
 
@@ -1529,6 +2063,36 @@
     </div>
   </div>
 
+
+  <!-- MODAL VISTA PREVIA / EDICIÓN MANUAL DE NOTIFICACIÓN INDIVIDUAL -->
+  <div class="modal-backdrop" id="notifPreviewModal">
+    <div class="userform-window" style="max-width:680px;">
+      <div class="userform-titlebar">
+        <span id="npModalTitle">✉️ Vista previa y edición manual de correo</span>
+        <button class="userform-close" id="btnCloseNotifPreview" title="Cerrar">✕</button>
+      </div>
+      <form id="notifPreviewForm" class="uf-body" style="padding:12px;">
+        <input type="hidden" id="npItem" />
+        <input type="hidden" id="npRegistro" />
+        <input type="hidden" id="npProceso" />
+        <div style="display:grid; grid-template-columns:80px 1fr; gap:6px; align-items:center; margin-bottom:6px;">
+          <label for="npTo" style="font-size:0.8rem; font-weight:700;">Para:</label>
+          <input type="text" id="npTo" class="uf-input" required placeholder="correo1@sedapal.com.pe, correo2@sedapal.com.pe" />
+          <label for="npCc" style="font-size:0.8rem; font-weight:700;">CC:</label>
+          <input type="text" id="npCc" class="uf-input" placeholder="Opcional (separar con coma)" />
+          <label for="npSubject" style="font-size:0.8rem; font-weight:700;">Asunto:</label>
+          <input type="text" id="npSubject" class="uf-input" required />
+        </div>
+        <label for="npBody" style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">Mensaje (puedes editarlo libremente antes de enviar):</label>
+        <textarea id="npBody" class="uf-input" rows="12" style="resize:vertical; line-height:1.45;" required></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+          <button type="button" class="btn" id="btnCancelNotifPreview">Cancelar</button>
+          <button type="submit" class="btn btn-primary">📨 Enviar correo ahora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcxefR0XIKTjjMaPqvl77XGrCQ3zunA7FHH7sa22LhaVVN1XzVdw_-D6roaNfD1FSB/exec";
     const PRIORITY_DOCS = ["CARTA", "INFORME", "MEMORANDO"];
@@ -1537,6 +2101,9 @@
     const DESPACHO_HEADERS = ["Item","Fecha Reg.","Registro","Tipo","Número","Remitente","Proceso","Situación","Procedencia","Observación","Atendido por","F. INICIO","F. FINAL"];
     const DEFAULT_WIDTHS_DESPACHO = [70, 105, 115, 110, 115, 180, 130, 130, 120, 220, 175, 105, 105];
     const DEFAULT_WIDTHS_BDTIPOS = [130, 180, 360];
+    const NOTIF_COLS = ["idProceso", "proceso", "r1", "correoR1", "r2", "correoR2"];
+    const NOTIF_HEADERS = ["idProceso", "Proceso", "R1", "correoR1", "R2", "correoR2"];
+    const DEFAULT_WIDTHS_NOTIF = [95, 130, 190, 235, 190, 235];
 
     const SELECT_FIELDS = [
       { tipo: "TIPO",         selectId: "txtTipo" },
@@ -1573,7 +2140,29 @@
       page: { "Despacho-ESCE": 1, "Despacho-GC": 1 },
       pageSize: { "Despacho-ESCE": 100, "Despacho-GC": 100 },
       filteredCache: { "Despacho-ESCE": [], "Despacho-GC": [] },
-      renderedTabs: { "sheet-esce": false, "sheet-gc": false, "sheet-calendario": false, "sheet-bdtipos": false, "sheet-metas": false },
+      renderedTabs: { "sheet-esce": false, "sheet-gc": false, "sheet-calendario": false, "sheet-bdtipos": false, "sheet-metas": false, "sheet-notificaciones": false, "sheet-notif-excel": false },
+      highlightDuplicates: { "Despacho-ESCE": false, "Despacho-GC": false },
+      dupSetCache: { "Despacho-ESCE": new Set(), "Despacho-GC": new Set() },
+      undoStack: [],
+      redoStack: [],
+      _applyingHistory: false,
+      calDateMode: "both",
+      notificaciones: [],
+      notifHistory: [],
+      notifLastSent: {},
+      notifTrigger: { enabled: false, hour: 8 },
+      notifConfig: {
+        subject: "Recordatorio documento PENDIENTE - {{PROCESO}} | Reg. {{REGISTRO}} ({{ESTADO_PLAZO}})",
+        body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE",
+        sendToR1: true,
+        sendToR2: true,
+        r2Mode: "to",
+        extraCc: "",
+        includeCompound: false,
+        skipSameDay: true,
+        autoSendOnSave: false,
+        autoHour: 8
+      },
       isBackupMode: false,
       backupName: "",
       liveSnapshot: null,
@@ -1663,6 +2252,7 @@
       if (state.activePanelId === "sheet-anexo1") return { sheetName: "Anexo 1", tableId: "tableAnexo1", wrapId: "wrapAnexo1", colgroupId: "colgroupAnexo1", defaults: getAnexoDefaultWidths("Anexo 1") };
       if (state.activePanelId === "sheet-anexo") return { sheetName: "Anexo", tableId: "tableAnexo", wrapId: "wrapAnexo", colgroupId: "colgroupAnexo", defaults: getAnexoDefaultWidths("Anexo") };
       if (state.activePanelId === "sheet-anexsec") return { sheetName: "ANEX - SEC", tableId: "tableAnexSec", wrapId: "wrapAnexSec", colgroupId: "colgroupAnexSec", defaults: getAnexoDefaultWidths("ANEX - SEC") };
+      if (state.activePanelId === "sheet-notif-excel") return { sheetName: "Notificaciones", tableId: "tableNotifExcel", wrapId: "wrapNotifExcel", colgroupId: "colgroupNotifExcel", defaults: DEFAULT_WIDTHS_NOTIF };
       return null;
     }
 
@@ -1694,6 +2284,10 @@
       } else if (state.activePanelId === "sheet-anexsec") {
         const d = state.anexos["ANEX - SEC"];
         bottomCounterEl.textContent = `ANEX - SEC — Filas: ${d && d.rows ? d.rows.length : 0}`;
+      } else if (state.activePanelId === "sheet-notif-excel") {
+        bottomCounterEl.textContent = `Notificaciones — ${posTxt("Notificaciones")}${state.notificaciones.length}`;
+      } else if (state.activePanelId === "sheet-notificaciones") {
+        bottomCounterEl.textContent = `Alertas — Reglas: ${state.notificaciones.length} | Pendientes: ${getPendingNotifications().length}`;
       } else {
         bottomCounterEl.textContent = `Calendario Anual (${document.getElementById("calAnio").value})`;
       }
@@ -1781,6 +2375,15 @@
             document.removeEventListener("mouseup", onUp);
             const currentWidths = Array.from(cg.children).map((c, i) => parseInt(c.style.width, 10) || defaultWidths[i]);
             state.colWidths[sheetName] = currentWidths;
+            // Actualizar ancho de celdas con 'Centrar en selección'
+            table.querySelectorAll("td[data-center-span]").forEach(tdEl => {
+              const span = parseInt(tdEl.dataset.centerSpan, 10) || 1;
+              const ci = Array.from(tdEl.parentElement.children).indexOf(tdEl);
+              let tot = 0;
+              for (let k = 0; k < span; k++) tot += currentWidths[ci + k] || 100;
+              const sp = tdEl.querySelector(".center-across-span");
+              if (sp) sp.style.width = Math.max(40, tot - 16) + "px";
+            });
             persistColWidths(sheetName);
           };
           document.addEventListener("mousemove", onMove);
@@ -1900,6 +2503,7 @@
           const sp = document.createElement("span");
           sp.className = "center-across-span";
           sp.style.width = Math.max(40, totalW - 16) + "px";
+          if (fmt.a) sp.style.textAlign = fmt.a;
           sp.textContent = rawTxt;
           td.appendChild(sp);
           td.style.overflow = "visible";
@@ -1918,11 +2522,13 @@
       // Si el modo "Copiar formato" está activo, pegar el formato al instante en esta celda
       if (state.formatPainterStyle) {
         const copied = Object.assign({}, state.formatPainterStyle);
+        const beforeFmt = cloneSheetFormat(sheetName);
         const sf = getSheetFormats(sheetName);
         if (!sf.cells) sf.cells = {};
         const prevCell = sf.cells[`${rowKey}_${colKey}`];
         if (prevCell && prevCell.span) copied.span = prevCell.span; // Conservar centrado en selección si existía
         sf.cells[`${rowKey}_${colKey}`] = copied;
+        pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: "Copiar formato" });
 
         state.formatPainterStyle = null;
         document.body.classList.remove("format-painter-mode");
@@ -1963,31 +2569,175 @@
       td.classList.add("cell-selected");
       state.selectedCell = { sheetName, rowKey: String(rowKey), colKey: String(colKey), rowPos, colIdx: currentColIdx, td };
       document.getElementById("selectionInfo").textContent = `Sel: ${sheetName} | Fila ${rowKey} | Col ${colKey}`;
+      syncFormatToolbarFromSelection();
       updateBottomRecordCounter();
     }
 
-    document.getElementById("btnFmtBold").addEventListener("click", (e) => {
-      state.fmtBold = !state.fmtBold;
-      e.currentTarget.classList.toggle("active-fmt", state.fmtBold);
-    });
-    document.getElementById("btnFmtItalic").addEventListener("click", (e) => {
-      state.fmtItalic = !state.fmtItalic;
-      e.currentTarget.classList.toggle("active-fmt", state.fmtItalic);
-    });
-    document.getElementById("btnFmtUnderline").addEventListener("click", (e) => {
-      state.fmtUnderline = !state.fmtUnderline;
-      e.currentTarget.classList.toggle("active-fmt", state.fmtUnderline);
-    });
+    function cloneSheetFormat(sheetName) {
+      const sf = state.cellFormats[sheetName];
+      return sf ? JSON.parse(JSON.stringify(sf)) : null;
+    }
 
-    function setAlignButton(alignVal) {
-      state.fmtAlign = (state.fmtAlign === alignVal) ? "" : alignVal;
+    function updateUndoRedoButtons() {
+      const bU = document.getElementById("btnUndo");
+      const bR = document.getElementById("btnRedo");
+      if (bU) bU.disabled = state.undoStack.length === 0 || state.isBackupMode;
+      if (bR) bR.disabled = state.redoStack.length === 0 || state.isBackupMode;
+    }
+
+    function pushUndoAction(action) {
+      if (state._applyingHistory) return;
+      state.undoStack.push(action);
+      if (state.undoStack.length > 60) state.undoStack.shift();
+      state.redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function updateFormatToolbarVisual() {
+      document.getElementById("btnFmtBold").classList.toggle("active-fmt", !!state.fmtBold);
+      document.getElementById("btnFmtItalic").classList.toggle("active-fmt", !!state.fmtItalic);
+      document.getElementById("btnFmtUnderline").classList.toggle("active-fmt", !!state.fmtUnderline);
       document.getElementById("btnAlignLeft").classList.toggle("active-fmt", state.fmtAlign === "left");
       document.getElementById("btnAlignCenter").classList.toggle("active-fmt", state.fmtAlign === "center");
       document.getElementById("btnAlignRight").classList.toggle("active-fmt", state.fmtAlign === "right");
     }
+
+    function syncFormatToolbarFromSelection() {
+      const sel = state.selectedCell;
+      if (!sel) return;
+      const liveTd = resolveLiveSelectedTd(sel);
+      const existing = computeCellStyle(sel.sheetName, sel.rowKey, sel.colKey) || {};
+      const cs = liveTd ? getComputedStyle(liveTd) : null;
+
+      state.fmtBold = (existing.b === 1 || !!existing.bold) || (existing.b !== 0 && cs && parseInt(cs.fontWeight, 10) >= 600);
+      state.fmtItalic = (existing.i === 1 || !!existing.italic) || (existing.i !== 0 && cs && cs.fontStyle === "italic");
+      state.fmtUnderline = (existing.u === 1) || (existing.u !== 0 && cs && (cs.textDecorationLine || "").includes("underline"));
+      const rawAlign = existing.a || (cs ? cs.textAlign : "");
+      state.fmtAlign = (rawAlign === "center" || rawAlign === "right" || rawAlign === "left") ? rawAlign : "";
+
+      const bgHex = cssColorToHex(existing.bg) || (liveTd && liveTd.style.backgroundColor ? cssColorToHex(liveTd.style.backgroundColor) : "");
+      const cHex = cssColorToHex(existing.c || existing.color) || (liveTd && liveTd.style.color ? cssColorToHex(liveTd.style.color) : "");
+      if (bgHex) document.getElementById("fmtBg").value = bgHex;
+      if (cHex) document.getElementById("fmtText").value = cHex;
+
+      updateFormatToolbarVisual();
+    }
+
+    function restoreSelectionVisual() {
+      if (state.selectedRange && state.selectedRange.colKeys && state.selectedRange.colKeys.length >= 2) {
+        const meta = getActiveTableMeta();
+        if (meta && meta.sheetName === state.selectedRange.sheetName) {
+          const table = document.getElementById(meta.tableId);
+          const tr = table && table.querySelector(`tbody tr[data-row-key="${state.selectedRange.rowKey}"], tbody tr[data-row-num="${state.selectedRange.rowKey}"]`);
+          if (tr) {
+            state.selectedRange.colIndices.forEach(i => {
+              if (tr.children[i]) tr.children[i].classList.add("cell-range-selected");
+            });
+          }
+        }
+      }
+      if (state.selectedCell) {
+        const td = resolveLiveSelectedTd(state.selectedCell);
+        if (td) {
+          td.classList.add("cell-selected");
+          state.selectedCell.td = td;
+        }
+      }
+    }
+
+    function getActiveFormatTarget() {
+      const meta = getActiveTableMeta();
+      if (!meta) {
+        notify("Esta pestaña no es una tabla editable. Selecciona una hoja de datos para dar formato.", "warn");
+        return null;
+      }
+      if (state.selectedRange && state.selectedRange.sheetName === meta.sheetName && state.selectedRange.colKeys.length >= 2) {
+        return {
+          sheetName: meta.sheetName,
+          rowKey: state.selectedRange.rowKey,
+          colKey: state.selectedRange.colKeys[0],
+          colIdx: state.selectedRange.colIndices[0],
+          rangeColKeys: state.selectedRange.colKeys
+        };
+      }
+      if (state.selectedCell && state.selectedCell.sheetName === meta.sheetName) {
+        return {
+          sheetName: meta.sheetName,
+          rowKey: state.selectedCell.rowKey,
+          colKey: state.selectedCell.colKey,
+          colIdx: state.selectedCell.colIdx,
+          rangeColKeys: null
+        };
+      }
+      notify(`Primero haz clic o arrastra sobre una celda en "${meta.sheetName}" para dar formato.`, "warn");
+      return null;
+    }
+
+    function applyQuickFormatToggle(prop, newVal, label) {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const target = getActiveFormatTarget();
+      if (!target) {
+        updateFormatToolbarVisual();
+        return;
+      }
+      const { sheetName, rowKey, colKey, rangeColKeys } = target;
+      const scope = document.getElementById("fmtScope").value;
+      const before = cloneSheetFormat(sheetName);
+      const sf = getSheetFormats(sheetName);
+      if (!sf.cells) sf.cells = {};
+      if (!sf.rows) sf.rows = {};
+      if (!sf.cols) sf.cols = {};
+
+      const patchTarget = (bucket, key) => {
+        const cur = Object.assign({}, bucket[key] || {});
+        if (newVal === null || newVal === "") delete cur[prop];
+        else cur[prop] = newVal;
+        bucket[key] = cur;
+      };
+
+      if (scope === "cell" && rangeColKeys) {
+        rangeColKeys.forEach(ck => patchTarget(sf.cells, `${rowKey}_${ck}`));
+      } else if (scope === "cell") {
+        patchTarget(sf.cells, `${rowKey}_${colKey}`);
+      } else if (scope === "row") {
+        patchTarget(sf.rows, rowKey);
+      } else if (scope === "col") {
+        patchTarget(sf.cols, colKey);
+      }
+
+      const after = cloneSheetFormat(sheetName);
+      pushUndoAction({ type: "format", sheetName, before, after, label });
+      updateFormatToolbarVisual();
+      rerenderActiveTable();
+      persistCellFormats(sheetName);
+    }
+
+    document.getElementById("btnFmtBold").addEventListener("click", () => {
+      state.fmtBold = !state.fmtBold;
+      applyQuickFormatToggle("b", state.fmtBold ? 1 : 0, "Negrita");
+    });
+    document.getElementById("btnFmtItalic").addEventListener("click", () => {
+      state.fmtItalic = !state.fmtItalic;
+      applyQuickFormatToggle("i", state.fmtItalic ? 1 : 0, "Cursiva");
+    });
+    document.getElementById("btnFmtUnderline").addEventListener("click", () => {
+      state.fmtUnderline = !state.fmtUnderline;
+      applyQuickFormatToggle("u", state.fmtUnderline ? 1 : 0, "Subrayado");
+    });
+
+    function setAlignButton(alignVal) {
+      state.fmtAlign = (state.fmtAlign === alignVal) ? "left" : alignVal;
+      applyQuickFormatToggle("a", state.fmtAlign, "Alineación " + state.fmtAlign);
+    }
     document.getElementById("btnAlignLeft").addEventListener("click", () => setAlignButton("left"));
     document.getElementById("btnAlignCenter").addEventListener("click", () => setAlignButton("center"));
     document.getElementById("btnAlignRight").addEventListener("click", () => setAlignButton("right"));
+    document.getElementById("fmtBg").addEventListener("change", (e) => {
+      applyQuickFormatToggle("bg", e.target.value, "Color de fondo");
+    });
+    document.getElementById("fmtText").addEventListener("change", (e) => {
+      applyQuickFormatToggle("c", e.target.value, "Color de texto");
+    });
 
     function cssColorToHex(cssVal) {
       const s = String(cssVal || "").trim().toLowerCase();
@@ -2082,19 +2832,41 @@
       notify(`🖌️ Formato copiado (Fondo: ${styleToCopy.bg}, Texto: ${styleToCopy.c}). Haz clic en la celda destino para aplicarlo.`, "info");
     });
 
-    // Botón Centrar en la selección (sin combinar celdas)
+    // Botón Centrar en la selección (sin combinar celdas) — también quita el centrado si ya está aplicado
     document.getElementById("btnCenterAcross").addEventListener("click", () => {
-      if (!state.selectedRange || state.selectedRange.colKeys.length < 2) {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const meta = getActiveTableMeta();
+      if (!meta) return notify("Cambia a una hoja de tabla para usar Centrar en selección.", "warn");
+
+      // Si hay 1 sola celda seleccionada que ya tiene span > 1, desactivar Centrar en selección
+      if ((!state.selectedRange || state.selectedRange.colKeys.length < 2) && state.selectedCell && state.selectedCell.sheetName === meta.sheetName) {
+        const { sheetName, rowKey, colKey } = state.selectedCell;
+        const sf = getSheetFormats(sheetName);
+        if (sf.cells && sf.cells[`${rowKey}_${colKey}`] && sf.cells[`${rowKey}_${colKey}`].span > 1) {
+          const beforeFmt = cloneSheetFormat(sheetName);
+          delete sf.cells[`${rowKey}_${colKey}`].span;
+          sf.cells[`${rowKey}_${colKey}`].a = "left";
+          pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: "Quitar centrar en selección" });
+          rerenderActiveTable();
+          syncFormatToolbarFromSelection();
+          persistCellFormats(sheetName);
+          return notify("Se quitó 'Centrar en selección' de la celda.", "info");
+        }
+      }
+
+      if (!state.selectedRange || state.selectedRange.sheetName !== meta.sheetName || state.selectedRange.colKeys.length < 2) {
         return notify("Arrastra el mouse sobre 2 o más celdas de la misma fila (o usa Clic + Shift+Clic) y luego presiona Centrar en selección.", "warn");
       }
       const { sheetName, rowKey, colKeys } = state.selectedRange;
       const firstColKey = colKeys[0];
+      const beforeFmt = cloneSheetFormat(sheetName);
       const sf = getSheetFormats(sheetName);
       if (!sf.cells) sf.cells = {};
-      const existing = sf.cells[`${rowKey}_${firstColKey}`] || {};
+      const existing = Object.assign({}, sf.cells[`${rowKey}_${firstColKey}`] || {});
       existing.span = colKeys.length;
       existing.a = "center";
       sf.cells[`${rowKey}_${firstColKey}`] = existing;
+      pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: "Centrar en selección" });
 
       clearRangeSelectionVisual();
       state.selectedRange = null;
@@ -2136,17 +2908,21 @@
     }
 
     document.getElementById("btnApplyFmt").addEventListener("click", async () => {
-      if (!state.selectedCell) return notify("Primero haz clic sobre una celda de la tabla para dar formato.", "warn");
-      const { sheetName, rowKey, colKey } = state.selectedCell;
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const target = getActiveFormatTarget();
+      if (!target) return;
+      const { sheetName, rowKey, colKey } = target;
       const scope = document.getElementById("fmtScope").value;
-      const fmt = { bg: document.getElementById("fmtBg").value };
-      const txtCol = document.getElementById("fmtText").value;
-      if (txtCol && txtCol.toLowerCase() !== "#0f172a") fmt.c = txtCol;
-      if (state.fmtBold) fmt.b = 1;
-      if (state.fmtItalic) fmt.i = 1;
-      if (state.fmtUnderline) fmt.u = 1;
+      const fmt = {
+        bg: document.getElementById("fmtBg").value,
+        c: document.getElementById("fmtText").value,
+        b: state.fmtBold ? 1 : 0,
+        i: state.fmtItalic ? 1 : 0,
+        u: state.fmtUnderline ? 1 : 0
+      };
       if (state.fmtAlign) fmt.a = state.fmtAlign;
 
+      const beforeFmt = cloneSheetFormat(sheetName);
       const sf = getSheetFormats(sheetName);
       if (!sf.cells) sf.cells = {};
       if (!sf.rows) sf.rows = {};
@@ -2154,41 +2930,62 @@
 
       if (scope === "cell" && state.selectedRange && state.selectedRange.sheetName === sheetName) {
         state.selectedRange.colKeys.forEach(ck => {
-          sf.cells[`${state.selectedRange.rowKey}_${ck}`] = Object.assign({}, fmt);
+          const prev = sf.cells[`${state.selectedRange.rowKey}_${ck}`];
+          const nextObj = Object.assign({}, fmt);
+          if (prev && prev.span) nextObj.span = prev.span;
+          sf.cells[`${state.selectedRange.rowKey}_${ck}`] = nextObj;
         });
       } else if (scope === "cell") {
-        sf.cells[`${rowKey}_${colKey}`] = fmt;
+        const prev = sf.cells[`${rowKey}_${colKey}`];
+        const nextObj = Object.assign({}, fmt);
+        if (prev && prev.span) nextObj.span = prev.span;
+        sf.cells[`${rowKey}_${colKey}`] = nextObj;
       } else if (scope === "row") {
         sf.rows[rowKey] = fmt;
       } else if (scope === "col") {
         sf.cols[colKey] = fmt;
       }
 
+      pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: "Aplicar formato" });
       rerenderActiveTable();
       persistCellFormats(sheetName);
     });
 
     document.getElementById("btnClearFmt").addEventListener("click", async () => {
-      if (!state.selectedCell) return notify("Selecciona una celda para quitar su formato.", "warn");
-      const { sheetName, rowKey, colKey } = state.selectedCell;
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const target = getActiveFormatTarget();
+      if (!target) return;
+      const { sheetName, rowKey, colKey } = target;
       const scope = document.getElementById("fmtScope").value;
+      const beforeFmt = cloneSheetFormat(sheetName);
       const sf = getSheetFormats(sheetName);
-      if (scope === "cell" && sf.cells) delete sf.cells[`${rowKey}_${colKey}`];
+      if (scope === "cell" && state.selectedRange && state.selectedRange.sheetName === sheetName && sf.cells) {
+        state.selectedRange.colKeys.forEach(ck => delete sf.cells[`${state.selectedRange.rowKey}_${ck}`]);
+      } else if (scope === "cell" && sf.cells) delete sf.cells[`${rowKey}_${colKey}`];
       else if (scope === "row" && sf.rows) delete sf.rows[rowKey];
       else if (scope === "col" && sf.cols) delete sf.cols[colKey];
 
+      pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: "Quitar formato" });
       rerenderActiveTable();
+      syncFormatToolbarFromSelection();
       persistCellFormats(sheetName);
     });
 
+    function renderSheetByName(sheetName) {
+      if (sheetName === "Despacho-ESCE") renderDespachoTable("Despacho-ESCE");
+      else if (sheetName === "Despacho-GC") renderDespachoTable("Despacho-GC");
+      else if (sheetName === "bd_tipos") renderBdTipos();
+      else if (sheetName === "Metas") buildMetas(false);
+      else if (sheetName === "Anexo 1") renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1");
+      else if (sheetName === "Anexo") renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo");
+      else if (sheetName === "ANEX - SEC") renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec");
+      else if (sheetName === "Notificaciones") { renderNotifExcelSheet(); renderNotifRulesTable(); }
+      restoreSelectionVisual();
+    }
+
     function rerenderActiveTable() {
-      if (state.activePanelId === "sheet-esce") renderDespachoTable("Despacho-ESCE");
-      else if (state.activePanelId === "sheet-gc") renderDespachoTable("Despacho-GC");
-      else if (state.activePanelId === "sheet-bdtipos") renderBdTipos();
-      else if (state.activePanelId === "sheet-metas") buildMetas(false);
-      else if (state.activePanelId === "sheet-anexo1") renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1");
-      else if (state.activePanelId === "sheet-anexo") renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo");
-      else if (state.activePanelId === "sheet-anexsec") renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec");
+      const meta = getActiveTableMeta();
+      if (meta) renderSheetByName(meta.sheetName);
     }
 
     // ==========================================
@@ -2308,6 +3105,15 @@
     document.getElementById("btnSaveTabOrder").addEventListener("click", () => persistTabOrder(true));
 
     function switchTab(sheetId) {
+      if (state.activePanelId !== sheetId) {
+        clearRangeSelectionVisual();
+        document.querySelectorAll("td.cell-selected").forEach(x => x.classList.remove("cell-selected"));
+        state.selectedCell = null;
+        state.selectedRange = null;
+        document.getElementById("selectionInfo").textContent = state.formatPainterStyle
+          ? "🖌️ Formato listo: haz clic en una celda destino"
+          : "Selección: haz clic en una celda";
+      }
       state.activePanelId = sheetId;
       document.querySelectorAll(".sheet-tab").forEach(t => t.classList.toggle("active", t.dataset.sheet === sheetId));
       document.querySelectorAll(".sheet-panel").forEach(p => p.classList.toggle("active", p.id === sheetId));
@@ -2332,6 +3138,9 @@
       if (sheetId === "sheet-anexo1" && !state.renderedTabs["sheet-anexo1"]) { renderAnexoSheet("Anexo 1", "tbodyAnexo1", "modAnexo1", "filterAnexo1"); state.renderedTabs["sheet-anexo1"] = true; }
       if (sheetId === "sheet-anexo" && !state.renderedTabs["sheet-anexo"]) { renderAnexoSheet("Anexo", "tbodyAnexo", "modAnexo", "filterAnexo"); state.renderedTabs["sheet-anexo"] = true; }
       if (sheetId === "sheet-anexsec" && !state.renderedTabs["sheet-anexsec"]) { renderAnexoSheet("ANEX - SEC", "tbodyAnexSec", "modAnexSec", "filterAnexSec"); state.renderedTabs["sheet-anexsec"] = true; }
+      if (sheetId === "sheet-notif-excel") { renderNotifExcelSheet(); state.renderedTabs["sheet-notif-excel"] = true; }
+      if (sheetId === "sheet-notificaciones") { renderNotificacionesModule(); state.renderedTabs["sheet-notificaciones"] = true; }
+      syncDuplicateButtonUI();
       updateBottomRecordCounter();
     }
 
@@ -2353,6 +3162,36 @@
       fill(prefix + "Proc", "Procedencia", "procedencia");
     }
 
+    function computeDuplicateRegistros(sheetName) {
+      const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+      const counts = new Map();
+      list.forEach(r => {
+        const key = String(r.registro || "").trim().toUpperCase();
+        if (!key) return;
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const dupSet = new Set();
+      counts.forEach((cnt, k) => { if (cnt >= 2) dupSet.add(k); });
+      state.dupSetCache[sheetName] = dupSet;
+      return dupSet;
+    }
+
+    function syncDuplicateButtonUI() {
+      const btn = document.getElementById("btnToggleDuplicates");
+      if (!btn) return;
+      const isDesp = (state.activePanelId === "sheet-esce" || state.activePanelId === "sheet-gc");
+      if (!isDesp) {
+        btn.classList.remove("btn-dup-active");
+        btn.textContent = "🔴 Ver registros duplicados";
+        return;
+      }
+      const sh = state.activePanelId === "sheet-gc" ? "Despacho-GC" : "Despacho-ESCE";
+      const dupSel = document.getElementById(sh === "Despacho-GC" ? "fGcDup" : "fEsceDup");
+      const active = (dupSel && dupSel.value === "dup") || !!state.highlightDuplicates[sh];
+      btn.classList.toggle("btn-dup-active", active);
+      btn.textContent = active ? "🔴 Duplicados (Activo)" : "🔴 Ver registros duplicados";
+    }
+
     function getFilteredSortedList(sheetName) {
       const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
       const prefix = sheetName === "Despacho-GC" ? "fGc" : "fEsce";
@@ -2360,11 +3199,26 @@
       const fTipo = document.getElementById(prefix + "Tipo").value;
       const fSit = document.getElementById(prefix + "Situacion").value;
       const fProc = document.getElementById(prefix + "Proc").value;
+      const fDupEl = document.getElementById(prefix + "Dup");
+      const fDup = fDupEl ? fDupEl.value : "";
+      const dupSet = computeDuplicateRegistros(sheetName);
 
       let res = list.map((r, origIdx) => ({ r, origIdx })).filter(({ r }) => {
         if (sheetName === "Despacho-ESCE" && state.dateFilter) {
-          const dp = parseDateParts(r.fFin);
-          if (!dp || (dp.dot !== state.dateFilter.dot && dp.slash !== state.dateFilter.slash)) return false;
+          const dm = state.dateFilter.mode || "fin";
+          const dpIni = parseDateParts(r.fInicio);
+          const dpFin = parseDateParts(r.fFin);
+          const matchIni = dpIni && (dpIni.dot === state.dateFilter.dot || dpIni.slash === state.dateFilter.slash);
+          const matchFin = dpFin && (dpFin.dot === state.dateFilter.dot || dpFin.slash === state.dateFilter.slash);
+          if (dm === "inicio" && !matchIni) return false;
+          if (dm === "fin" && !matchFin) return false;
+          if (dm === "both" && !matchIni && !matchFin) return false;
+        }
+        if (fDup) {
+          const rk = String(r.registro || "").trim().toUpperCase();
+          const isDup = rk !== "" && dupSet.has(rk);
+          if (fDup === "dup" && !isDup) return false;
+          if (fDup === "unique" && isDup) return false;
         }
         if (fTipo && String(r.tipo || "") !== fTipo) return false;
         if (fSit && String(r.situacion || "") !== fSit) return false;
@@ -2491,6 +3345,13 @@
           }
           const fmt = computeCellStyle(sheetName, rowKey, colKey);
           if (fmt) applyInlineFormatToTd(td, fmt, sheetName === "Despacho-GC" ? "tableGc" : "tableEsce", cIdx);
+          if (colKey === "registro" && state.highlightDuplicates[sheetName]) {
+            const rk = txt.trim().toUpperCase();
+            if (rk && state.dupSetCache[sheetName] && state.dupSetCache[sheetName].has(rk)) {
+              td.classList.add("cell-duplicate-reg");
+              td.title = `Registro duplicado: ${txt}`;
+            }
+          }
           tr.appendChild(td);
         });
         frag.appendChild(tr);
@@ -2503,7 +3364,12 @@
       if (pagInfo) pagInfo.textContent = `Página ${currentPage} de ${totalPages}`;
 
       const chip = document.getElementById("activeFilterChip");
-      chip.textContent = state.dateFilter ? `Filtro Calendario (Col M): ${state.dateFilter.slash}` : "";
+      if (state.dateFilter) {
+        const lblM = state.dateFilter.mode === "inicio" ? "Plazo/Inicio Col L" : (state.dateFilter.mode === "fin" ? "Cumpl./Final Col M" : "Inicio y Final");
+        chip.textContent = `Filtro Calendario (${lblM}): ${state.dateFilter.slash}`;
+      } else {
+        chip.textContent = "";
+      }
       updateBottomRecordCounter();
     }
 
@@ -2537,12 +3403,79 @@
     bindSortHeaders("tableEsce", "Despacho-ESCE");
     bindSortHeaders("tableGc", "Despacho-GC");
 
+    ["Esce", "Gc"].forEach(suf => {
+      const shName = suf === "Gc" ? "Despacho-GC" : "Despacho-ESCE";
+      const selDup = document.getElementById(`f${suf}Dup`);
+      const chkDup = document.getElementById(`chk${suf}MarkDup`);
+      selDup.addEventListener("change", () => {
+        if (selDup.value === "dup") {
+          state.highlightDuplicates[shName] = true;
+          chkDup.checked = true;
+        }
+        state.page[shName] = 1;
+        renderDespachoTable(shName);
+        syncDuplicateButtonUI();
+      });
+      chkDup.addEventListener("change", () => {
+        state.highlightDuplicates[shName] = chkDup.checked;
+        renderDespachoTable(shName);
+        syncDuplicateButtonUI();
+      });
+    });
+
+    document.getElementById("btnToggleDuplicates").addEventListener("click", () => {
+      if (state.activePanelId !== "sheet-esce" && state.activePanelId !== "sheet-gc") {
+        return notify("Cambia a Despacho-ESCE o Despacho-GC para ver los N° de Registro duplicados.", "warn");
+      }
+      const shName = state.activePanelId === "sheet-gc" ? "Despacho-GC" : "Despacho-ESCE";
+      const suf = shName === "Despacho-GC" ? "Gc" : "Esce";
+      const selDup = document.getElementById(`f${suf}Dup`);
+      const chkDup = document.getElementById(`chk${suf}MarkDup`);
+      const list = shName === "Despacho-GC" ? state.gc : state.esce;
+
+      const isCurrentlyActive = selDup.value === "dup" || state.highlightDuplicates[shName];
+      if (isCurrentlyActive) {
+        selDup.value = "";
+        chkDup.checked = false;
+        state.highlightDuplicates[shName] = false;
+        state.page[shName] = 1;
+        renderDespachoTable(shName);
+        syncDuplicateButtonUI();
+        notify(`Filtro y resaltado de duplicados desactivados en ${shName}.`, "info");
+        return;
+      }
+
+      const dupSet = computeDuplicateRegistros(shName);
+      if (dupSet.size === 0) {
+        selDup.value = "";
+        chkDup.checked = false;
+        state.highlightDuplicates[shName] = false;
+        syncDuplicateButtonUI();
+        return notify(`✅ No se encontraron N° de Registro duplicados en ${shName}.`, "ok");
+      }
+
+      const totalDupRows = list.filter(r => dupSet.has(String(r.registro || "").trim().toUpperCase())).length;
+      state.highlightDuplicates[shName] = true;
+      chkDup.checked = true;
+      selDup.value = "dup";
+      state.sort[shName] = { col: "registro", dir: 1 };
+      state.page[shName] = 1;
+      renderDespachoTable(shName);
+      syncDuplicateButtonUI();
+      notify(`🔴 ${shName}: ${totalDupRows} fila(s) con N° de Registro duplicado (${dupSet.size} código(s) repetido(s)).`, "warn");
+    });
+
     document.getElementById("btnClearAllFilters").addEventListener("click", () => {
       state.dateFilter = null;
-      ["searchEsce","fEsceTipo","fEsceSituacion","fEsceProc","searchGc","fGcTipo","fGcSituacion","fGcProc"]
-        .forEach(id => document.getElementById(id).value = "");
+      ["searchEsce","fEsceTipo","fEsceSituacion","fEsceProc","fEsceDup","searchGc","fGcTipo","fGcSituacion","fGcProc","fGcDup"]
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      state.highlightDuplicates["Despacho-ESCE"] = false;
+      state.highlightDuplicates["Despacho-GC"] = false;
+      document.getElementById("chkEsceMarkDup").checked = false;
+      document.getElementById("chkGcMarkDup").checked = false;
       renderDespachoTable("Despacho-ESCE");
       renderDespachoTable("Despacho-GC");
+      syncDuplicateButtonUI();
       notify("Todos los filtros limpiados.", "info");
     });
 
@@ -2576,7 +3509,7 @@
           td.textContent = row[colKey] ?? "";
           if (idx === 0) { td.style.fontWeight = "700"; td.style.textAlign = "center"; }
           const fmt = computeCellStyle("bd_tipos", rowKey, colKey);
-          if (fmt) applyInlineFormatToTd(td, fmt);
+          if (fmt) applyInlineFormatToTd(td, fmt, "tableBdTipos", idx);
           tr.appendChild(td);
         });
         frag.appendChild(tr);
@@ -2805,24 +3738,28 @@
       modalEl.classList.add("open");
     }
 
+    function prepareNewRecordForm() {
+      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
+      const maxItem = list.reduce((m, r) => Math.max(m, Number(r.item) || 0), 0);
+      state.currentIndex = list.length;
+      fillUserForm({
+        item: maxItem + 1, fRegistro: "", registro: "", tipo: "", numero: "",
+        remitente: "", proceso: "", situacion: "", procedencia: "",
+        observacion: "", atendidoPor: "", fInicio: "", fFin: ""
+      });
+    }
+
     btnAbrirFormEl.addEventListener("click", () => {
       if (state.activePanelId !== "sheet-esce" && state.activePanelId !== "sheet-gc") return;
-      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
-      if (list.length) openFormWithRecord(list[0], 0);
-      else { fillUserForm({ item: 1 }); modalEl.classList.add("open"); }
+      prepareNewRecordForm();
+      modalEl.classList.add("open");
+      setTimeout(() => document.getElementById("txtFRegistro").focus(), 40);
     });
     document.getElementById("btnCloseModal").addEventListener("click", () => modalEl.classList.remove("open"));
 
     document.getElementById("btnNuevoReg").addEventListener("click", () => {
-      const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
-      const maxItem = list.reduce((m, r) => Math.max(m, Number(r.item) || 0), 0);
-      const now = new Date();
-      const hoyIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-      fillUserForm({
-        item: maxItem + 1, fRegistro: hoyIso, registro: "", tipo: "", numero: "",
-        remitente: "", proceso: "", situacion: "", procedencia: "",
-        observacion: "", atendidoPor: "", fInicio: hoyIso, fFin: hoyIso
-      });
+      prepareNewRecordForm();
+      document.getElementById("txtFRegistro").focus();
     });
 
     document.getElementById("btnClearForm").addEventListener("click", () => {
@@ -2884,9 +3821,17 @@
         const res = await postAppsScript({ action: "upsertRegistro", sheetName: state.activeSheet, data: rec, copyToGC });
         const list = state.activeSheet === "Despacho-GC" ? state.gc : state.esce;
         const idx = list.findIndex(x => Number(x.item) === Number(rec.item));
+        const prevRecCopy = idx >= 0 ? Object.assign({}, list[idx]) : null;
+        if (prevRecCopy) delete prevRecCopy._search;
+        const newRecCopy = Object.assign({}, rec);
+
         rec._search = Object.values(rec).join(" ").toLowerCase();
-        if (idx >= 0) list[idx] = rec;
-        else list.push(rec);
+        if (idx >= 0) {
+          list[idx] = rec;
+          pushUndoAction({ type: "upsert", sheetName: state.activeSheet, item: rec.item, oldRec: prevRecCopy, newRec: newRecCopy, label: `Edición Ítem #${rec.item}` });
+        } else {
+          list.push(rec);
+        }
 
         if (copyToGC && res.gcCopy && res.gcCopy.data) state.gc.push(res.gcCopy.data);
 
@@ -2895,7 +3840,12 @@
         renderDespachoTable("Despacho-ESCE");
         renderDespachoTable("Despacho-GC");
         renderCalendar();
+        updateNotifTabBadge();
         modalEl.classList.remove("open");
+
+        if (state.activeSheet === "Despacho-ESCE" && state.notifConfig.autoSendOnSave) {
+          maybeAutoNotifyRecord(rec);
+        }
 
         if (copyToGC && res.gcCopy && res.gcCopy.data) {
           notify(`Registro #${rec.item} guardado en ESCE y copiado a Despacho-GC como Ítem #${res.gcCopy.data.item}.`, "ok");
@@ -2997,6 +3947,8 @@
         exportStyledExcel("bd_tipos", "bd_tipos", ["codigo","tipo","detalle"], ["codigo","tipo","detalle"], state.bdTipos, "bd_tipos.xlsx");
       } else if (state.activePanelId === "sheet-metas") {
         exportStyledExcel("Metas Trimestral", "Metas", DESPACHO_HEADERS, DESPACHO_COLS, state.lastMetas, "Metas_Trimestral_ESCE.xlsx");
+      } else if (state.activePanelId === "sheet-notif-excel" || state.activePanelId === "sheet-notificaciones") {
+        exportStyledExcel("Notificaciones", "Notificaciones", NOTIF_HEADERS, NOTIF_COLS, state.notificaciones, "Notificaciones_ESCE.xlsx");
       } else {
         notify("Cambia a una hoja de tabla para exportar a Excel.", "warn");
       }
@@ -3042,16 +3994,26 @@
 
     function renderCalendar() {
       const year = parseInt(document.getElementById("calAnio").value, 10) || 2026;
+      const modeEl = document.getElementById("calDateMode");
+      const mode = modeEl ? modeEl.value : (state.calDateMode || "both");
+      state.calDateMode = mode;
+
       const container = document.getElementById("calendarContainer");
       container.innerHTML = "";
       const currentMonthIdx = new Date().getMonth();
-      const dateCountMap = new Map();
+      const iniCountMap = new Map();
+      const finCountMap = new Map();
 
       state.esce.forEach(r => {
-        const dp = parseDateParts(r.fFin);
-        if (dp && dp.year === year) {
-          const k = `${dp.year}-${dp.month}-${dp.day}`;
-          dateCountMap.set(k, (dateCountMap.get(k) || 0) + 1);
+        const dpi = parseDateParts(r.fInicio);
+        if (dpi && dpi.year === year) {
+          const ki = `${dpi.year}-${dpi.month}-${dpi.day}`;
+          iniCountMap.set(ki, (iniCountMap.get(ki) || 0) + 1);
+        }
+        const dpf = parseDateParts(r.fFin);
+        if (dpf && dpf.year === year) {
+          const kf = `${dpf.year}-${dpf.month}-${dpf.day}`;
+          finCountMap.set(kf, (finCountMap.get(kf) || 0) + 1);
         }
       });
 
@@ -3066,9 +4028,18 @@
         box.className = "cal-month-box";
         const header = document.createElement("div");
         header.className = "cal-month-header" + (m === currentMonthIdx ? " current" : "");
-        let monthDocs = 0;
-        for (let d = 1; d <= 31; d++) monthDocs += (dateCountMap.get(`${year}-${m + 1}-${d}`) || 0);
-        header.innerHTML = `<span>${MONTHS[m]} ${year}</span><span style="font-size:0.68rem; color:#475569;">${monthDocs ? monthDocs + " doc(s)" : ""}</span>`;
+
+        let mIni = 0, mFin = 0;
+        for (let d = 1; d <= 31; d++) {
+          mIni += (iniCountMap.get(`${year}-${m + 1}-${d}`) || 0);
+          mFin += (finCountMap.get(`${year}-${m + 1}-${d}`) || 0);
+        }
+        let badgeTxt = "";
+        if (mode === "inicio") badgeTxt = mIni ? `Ini: ${mIni}` : "";
+        else if (mode === "fin") badgeTxt = mFin ? `Fin: ${mFin}` : "";
+        else badgeTxt = (mIni || mFin) ? `Ini: ${mIni} | Fin: ${mFin}` : "";
+
+        header.innerHTML = `<span>${MONTHS[m]} ${year}</span><span style="font-size:0.66rem; color:#475569;">${badgeTxt}</span>`;
         box.appendChild(header);
 
         const table = document.createElement("table");
@@ -3091,14 +4062,30 @@
               rowHasDay = true;
               td.textContent = dNum;
               const key = `${year}-${m + 1}-${dNum}`;
-              if (dateCountMap.has(key)) { td.classList.add("has-date"); td.title = `${dateCountMap.get(key)} documento(s) — Clic para filtrar Despacho-ESCE`; }
+              const cIni = (mode === "inicio" || mode === "both") ? (iniCountMap.get(key) || 0) : 0;
+              const cFin = (mode === "fin" || mode === "both") ? (finCountMap.get(key) || 0) : 0;
+              const hasAny = cIni > 0 || cFin > 0;
+
+              if (cIni > 0 && cFin > 0) {
+                td.classList.add("has-both");
+                td.title = `Plazo/Inicio (Col L): ${cIni} | Cumpl./Final (Col M): ${cFin} — Clic para filtrar Despacho-ESCE`;
+              } else if (cIni > 0) {
+                td.classList.add("has-inicio");
+                td.title = `Plazo/Inicio (Col L): ${cIni} doc(s) — Clic para filtrar Despacho-ESCE`;
+              } else if (cFin > 0) {
+                td.classList.add("has-date");
+                td.title = `Cumpl./Final (Col M): ${cFin} doc(s) — Clic para filtrar Despacho-ESCE`;
+              }
+
               td.addEventListener("click", () => {
-                if (!td.classList.contains("has-date")) return notify("Selecciona una fecha con datos (amarillo).", "warn");
+                if (!hasAny) return notify("Selecciona una fecha resaltada con datos.", "warn");
                 const dd = String(dNum).padStart(2, "0"), mm = String(m + 1).padStart(2, "0");
-                state.dateFilter = { dot: `${dd}.${mm}.${year}`, slash: `${dd}/${mm}/${year}` };
+                state.dateFilter = { dot: `${dd}.${mm}.${year}`, slash: `${dd}/${mm}/${year}`, mode };
+                state.page["Despacho-ESCE"] = 1;
                 switchTab("sheet-esce");
                 renderDespachoTable("Despacho-ESCE");
-                notify(`Filtrando Despacho-ESCE por: ${state.dateFilter.slash}`, "ok");
+                const lblM = mode === "inicio" ? "Plazo/Inicio (Col L)" : (mode === "fin" ? "Cumpl./Final (Col M)" : "Inicio y Final");
+                notify(`Filtrando Despacho-ESCE por ${lblM}: ${state.dateFilter.slash}`, "ok");
               });
             }
             tr.appendChild(td);
@@ -3112,6 +4099,7 @@
       updateBottomRecordCounter();
     }
     document.getElementById("calAnio").addEventListener("change", renderCalendar);
+    document.getElementById("calDateMode").addEventListener("change", renderCalendar);
 
     function buildMetas(showMsg = true) {
       const anio = parseInt(document.getElementById("metaAnio").value, 10) || 2026;
@@ -3141,11 +4129,14 @@
       out.forEach((r, visIdx) => {
         const tr = document.createElement("tr");
         const rowKey = String(r.item);
-        DESPACHO_COLS.forEach(colKey => {
+        tr.dataset.rowKey = rowKey;
+        tr.dataset.visPos = visIdx + 1;
+        DESPACHO_COLS.forEach((colKey, cIdx) => {
           const td = document.createElement("td");
+          td.dataset.colKey = colKey;
           td.textContent = r[colKey] ?? "";
-          td.addEventListener("click", () => selectCellForFormat(td, "Metas", rowKey, colKey, visIdx + 1));
-          applyInlineFormatToTd(td, computeCellStyle("Metas", rowKey, colKey));
+          td.addEventListener("click", (e) => selectCellForFormat(td, "Metas", rowKey, colKey, visIdx + 1, e, cIdx));
+          applyInlineFormatToTd(td, computeCellStyle("Metas", rowKey, colKey), "tableMetas", cIdx);
           tr.appendChild(td);
         });
         tbody.appendChild(tr);
@@ -3179,7 +4170,8 @@
       const anio = parseInt(document.getElementById("calAnio").value, 10) || 2026;
       showLoading("Generando hoja Calendario...", `Dibujando calendario ${anio} en Google Sheets`);
       try {
-        const res = await postAppsScript({ action: "generarCalendario", anio });
+        const mode = document.getElementById("calDateMode").value || "both";
+        const res = await postAppsScript({ action: "generarCalendario", anio, mode });
         notify(`Hoja Calendario ${anio} creada en Google Sheets (${res.fechasMarcadas ?? 0} fechas marcadas).`, "ok");
       } catch (err) {
         notify("Error al generar hoja Calendario: " + err.message, "warn");
@@ -3226,11 +4218,13 @@
       applyColWidths("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
       applyColWidths("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
       applyColWidths("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+      applyColWidths("tableNotifExcel", "colgroupNotifExcel", "Notificaciones", DEFAULT_WIDTHS_NOTIF);
 
       bindColumnResizers("tableEsce", "colgroupEsce", "Despacho-ESCE", DEFAULT_WIDTHS_DESPACHO);
       bindColumnResizers("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
       bindColumnResizers("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
       bindColumnResizers("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+      bindColumnResizers("tableNotifExcel", "colgroupNotifExcel", "Notificaciones", DEFAULT_WIDTHS_NOTIF);
 
       showLoading("Conectando con Google Sheets...", "Cargando Despacho-ESCE, Despacho-GC, bd_tipos y configuración");
       try {
@@ -3242,7 +4236,14 @@
         state.gc = Array.isArray(data.gc) ? data.gc : [];
         state.bdTipos = Array.isArray(data.bdTipos) ? data.bdTipos : [];
         state.anexos = data.anexos || {};
+        state.notificaciones = Array.isArray(data.notificaciones) ? data.notificaciones : [];
+        state.notifHistory = Array.isArray(data.notifHistory) ? data.notifHistory : [];
+        state.notifLastSent = data.notifLastSent && typeof data.notifLastSent === "object" ? data.notifLastSent : {};
+        state.notifTrigger = data.notifTrigger && typeof data.notifTrigger === "object" ? data.notifTrigger : { enabled: false, hour: 8 };
         state.config = data.config || {};
+        if (state.config.notif_config && typeof state.config.notif_config === "object") {
+          state.notifConfig = Object.assign({}, state.notifConfig, state.config.notif_config);
+        }
 
         if (state.config.tab_order) {
           applySavedTabOrder(state.config.tab_order);
@@ -3259,6 +4260,7 @@
           applyColWidths("tableGc", "colgroupGc", "Despacho-GC", DEFAULT_WIDTHS_DESPACHO);
           applyColWidths("tableBdTipos", "colgroupBdTipos", "bd_tipos", DEFAULT_WIDTHS_BDTIPOS);
           applyColWidths("tableMetas", "colgroupMetas", "Metas", DEFAULT_WIDTHS_DESPACHO);
+      applyColWidths("tableNotifExcel", "colgroupNotifExcel", "Notificaciones", DEFAULT_WIDTHS_NOTIF);
         }
         if (data.cellFormats && typeof data.cellFormats === "object") {
           state.cellFormats = data.cellFormats;
@@ -3279,6 +4281,8 @@
         state.filteredCache["Despacho-GC"] = getFilteredSortedList("Despacho-GC");
         renderDespachoTable("Despacho-ESCE", false);
         state.renderedTabs["sheet-esce"] = true;
+        loadNotifConfigIntoUI();
+        updateNotifTabBadge();
         updateBottomRecordCounter();
         notify(`Datos cargados en vivo: ${state.esce.length} en ESCE, ${state.gc.length} en GC y ${state.bdTipos.length} tipos.`, "ok");
       } catch (err) {
@@ -3322,8 +4326,11 @@
         } finally {
           hideLoading();
         }
+      } else if (sel.sheetName === "Notificaciones" || ANEXO_META_MAP[sel.sheetName]) {
+        const liveTd = resolveLiveSelectedTd(sel);
+        if (liveTd) liveTd.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
       } else {
-        notify("La edición directa aplica en Despacho-ESCE, Despacho-GC y bd_tipos.", "warn");
+        notify("La edición directa aplica en Despacho-ESCE, Despacho-GC, bd_tipos, Notificaciones y Anexos.", "warn");
       }
     });
 
@@ -3374,6 +4381,8 @@
         state.selectedCell = null;
         buildMetas(false);
         notify(`Ítem #${sel.rowKey} quitado del informe trimestral.`, "ok");
+      } else if (sel.sheetName === "Notificaciones") {
+        await deleteNotifRowById(sel.rowKey);
       }
     });
 
@@ -3417,6 +4426,11 @@
       document.getElementById("btnEditSelected").disabled = isBackup;
       document.getElementById("btnDeleteSelected").disabled = isBackup;
       document.getElementById("btnMakeBackup").disabled = isBackup;
+      const bAddNE = document.getElementById("btnAddNotifExcelRow");
+      const bDelNE = document.getElementById("btnDelNotifExcelRow");
+      if (bAddNE) bAddNE.disabled = isBackup;
+      if (bDelNE) bDelNE.disabled = isBackup;
+      updateUndoRedoButtons();
     }
 
     document.getElementById("btnCloseBackupModal").addEventListener("click", () => {
@@ -3859,8 +4873,16 @@
 
           if (!saveChanges || newVal === oldVal) return;
 
-          // Actualizar memoria local al instante
+          // Actualizar memoria local al instante + Undo
+          pushUndoAction({
+            type: "cells",
+            sheetName,
+            changes: [{ rowKey: String(rIdx + 1), colKey: colIndexToLetter(cIdx), rIdx, cIdx, oldVal, newVal }],
+            label: `Edición ${sheetName} ${colIndexToLetter(cIdx)}${rIdx + 1}`
+          });
           shObj.rows[rIdx][cIdx] = newVal;
+          const cFmtAfter = computeCellStyle(sheetName, String(rIdx + 1), colIndexToLetter(cIdx));
+          if (cFmtAfter) applyInlineFormatToTd(td, cFmtAfter, ANEXO_META_MAP[sheetName].tableId, cIdx);
           refreshAnexoRowOverflowClasses(td.parentElement, shObj.rows[rIdx]);
 
           const cellRef = `${colIndexToLetter(cIdx)}${rIdx + 1}`;
@@ -4007,6 +5029,16 @@
         }
       }
       if (colKeys.length >= 2) {
+        const firstTd = tr.children[startIdx];
+        document.querySelectorAll("td.cell-selected").forEach(x => x.classList.remove("cell-selected"));
+        state.selectedCell = {
+          sheetName,
+          rowKey: String(rowKey),
+          colKey: colKeys[0],
+          rowPos: Number(tr.dataset.visPos || rowKey) || null,
+          colIdx: startIdx,
+          td: firstTd
+        };
         state.selectedRange = { sheetName, rowKey: String(rowKey), colKeys, colIndices };
         document.getElementById("selectionInfo").textContent = `Rango: ${sheetName} | Fila ${rowKey} | ${colKeys[0]}:${colKeys[colKeys.length - 1]} (${colKeys.length} celdas)`;
       } else {
@@ -4022,8 +5054,6 @@
         if (e.button !== 0 || e.shiftKey) return;
         const td = e.target.closest("td");
         if (!td || !tbody.contains(td) || td.classList.contains("editing-cell") || td.classList.contains("col-a")) return;
-        if (state.formatPainterStyle) return;
-
         const tr = td.parentElement;
         const rowKey = tr.dataset.rowKey || tr.dataset.rowNum || "";
         const cIdx = td.dataset.c !== undefined ? parseInt(td.dataset.c, 10) : Array.from(tr.children).indexOf(td);
@@ -4045,10 +5075,30 @@
 
     document.addEventListener("mouseup", () => {
       if (dragSel.active) {
-        // Solo bloquear el click posterior si realmente hubo arrastre en esta acción
         if (dragSel.moved && state.selectedRange && state.selectedRange.colKeys.length >= 2) {
           state._justDraggedRange = true;
           setTimeout(() => { state._justDraggedRange = false; }, 120);
+
+          // Si el modo Copiar formato estaba activo, pegar el formato a todo el rango arrastrado
+          if (state.formatPainterStyle) {
+            const { sheetName, rowKey, colKeys } = state.selectedRange;
+            const beforeFmt = cloneSheetFormat(sheetName);
+            const sf = getSheetFormats(sheetName);
+            if (!sf.cells) sf.cells = {};
+            colKeys.forEach(ck => {
+              const copied = Object.assign({}, state.formatPainterStyle);
+              const prev = sf.cells[`${rowKey}_${ck}`];
+              if (prev && prev.span) copied.span = prev.span;
+              sf.cells[`${rowKey}_${ck}`] = copied;
+            });
+            pushUndoAction({ type: "format", sheetName, before: beforeFmt, after: cloneSheetFormat(sheetName), label: `Copiar formato (${colKeys.length} celdas)` });
+            state.formatPainterStyle = null;
+            document.body.classList.remove("format-painter-mode");
+            document.getElementById("btnFormatPainter").classList.remove("btn-painter-active");
+            rerenderActiveTable();
+            persistCellFormats(sheetName);
+            notify(`🖌️ Formato pegado en ${colKeys.length} celdas de ${sheetName} (${colKeys[0]}:${colKeys[colKeys.length - 1]}).`, "ok");
+          }
         }
         dragSel.active = false;
         dragSel.moved = false;
@@ -4062,6 +5112,7 @@
     bindDragRangeSelection("tbodyAnexo1", "Anexo 1");
     bindDragRangeSelection("tbodyAnexo", "Anexo");
     bindDragRangeSelection("tbodyAnexSec", "ANEX - SEC");
+    bindDragRangeSelection("tbodyNotifExcel", "Notificaciones");
 
 
     // ==========================================
@@ -4122,6 +5173,44 @@
       // changes: [{ td, rowKey, colKey, rIdx, cIdx, newVal }]
       if (!changes.length) return;
 
+      if (!state._applyingHistory) {
+        const undoEntries = [];
+        changes.forEach(ch => {
+          let oldVal = "";
+          if (ANEXO_META_MAP[sheetName]) {
+            const shObj = state.anexos[sheetName];
+            oldVal = (shObj && shObj.rows && shObj.rows[ch.rIdx]) ? String(shObj.rows[ch.rIdx][ch.cIdx] ?? "") : "";
+          } else if (sheetName === "Despacho-ESCE" || sheetName === "Despacho-GC") {
+            if (ch.colKey === "item") return;
+            const list = sheetName === "Despacho-GC" ? state.gc : state.esce;
+            const rec = list.find(r => String(r.item) === String(ch.rowKey));
+            oldVal = rec ? String(rec[ch.colKey] ?? "") : "";
+          } else if (sheetName === "bd_tipos") {
+            if (ch.colKey !== "detalle") return;
+            const it = state.bdTipos.find(x => String(x.codigo) === String(ch.rowKey));
+            oldVal = it ? String(it.detalle ?? "") : "";
+          } else if (sheetName === "Notificaciones") {
+            if (ch.colKey === "idProceso") return;
+            if (ch.colKey === "proceso" && String(ch.newVal ?? "").trim() === "") return;
+            const rl = state.notificaciones.find(x => String(x.idProceso) === String(ch.rowKey));
+            oldVal = rl ? String(rl[ch.colKey] ?? "") : "";
+          }
+          if (oldVal !== String(ch.newVal ?? "")) {
+            undoEntries.push({
+              rowKey: String(ch.rowKey),
+              colKey: String(ch.colKey),
+              rIdx: ch.rIdx,
+              cIdx: ch.cIdx,
+              oldVal,
+              newVal: String(ch.newVal ?? "")
+            });
+          }
+        });
+        if (undoEntries.length) {
+          pushUndoAction({ type: "cells", sheetName, changes: undoEntries, label: `${undoEntries.length} celda(s) en ${sheetName}` });
+        }
+      }
+
       if (ANEXO_META_MAP[sheetName]) {
         const shObj = state.anexos[sheetName];
         const meta = ANEXO_META_MAP[sheetName];
@@ -4130,10 +5219,10 @@
         changes.forEach(ch => {
           if (shObj.rows[ch.rIdx]) {
             shObj.rows[ch.rIdx][ch.cIdx] = ch.newVal;
-            ch.td.textContent = ch.newVal;
+            if (ch.td) ch.td.textContent = ch.newVal;
             const customFmt = computeCellStyle(sheetName, String(ch.rIdx + 1), colIndexToLetter(ch.cIdx));
-            if (customFmt) applyInlineFormatToTd(ch.td, customFmt, meta.tableId, ch.cIdx);
-            refreshAnexoRowOverflowClasses(ch.td.parentElement, shObj.rows[ch.rIdx]);
+            if (ch.td && customFmt) applyInlineFormatToTd(ch.td, customFmt, meta.tableId, ch.cIdx);
+            if (ch.td && ch.td.parentElement) refreshAnexoRowOverflowClasses(ch.td.parentElement, shObj.rows[ch.rIdx]);
           }
         });
 
@@ -4173,7 +5262,7 @@
           if (!rec) return;
           rec[ch.colKey] = ch.newVal;
           rec._search = Object.values(rec).join(" ").toLowerCase();
-          ch.td.textContent = ch.newVal;
+          if (ch.td) ch.td.textContent = ch.newVal;
           rowsToSave.set(String(rec.item), rec);
         });
 
@@ -4187,7 +5276,9 @@
             if (!res.ok) throw new Error(res.error || "Error al guardar registro");
           }
           populateTableFilterDropdowns(sheetName);
-          if (sheetName === "Despacho-ESCE") renderCalendar();
+          renderDespachoTable(sheetName);
+          restoreSelectionVisual();
+          if (sheetName === "Despacho-ESCE") { renderCalendar(); updateNotifTabBadge(); }
           notify(`Cambios guardados en ${sheetName}.`, "ok");
         } catch (err) {
           notify(`Error al guardar en ${sheetName}: ${err.message}`, "warn");
@@ -4202,7 +5293,7 @@
           let lastBd = null;
           for (const ch of valid) {
             const clean = ch.newVal.replace(/\s+/g, " ").trim().toUpperCase();
-            ch.td.textContent = clean;
+            if (ch.td) ch.td.textContent = clean;
             const res = await postAppsScript({ action: "editBdTipo", codigo: ch.rowKey, nuevoDetalle: clean });
             if (res.ok && Array.isArray(res.bdTipos)) lastBd = res.bdTipos;
           }
@@ -4214,6 +5305,42 @@
           notify(`Actualizado en bd_tipos.`, "ok");
         } catch (err) {
           notify("Error al guardar en bd_tipos: " + err.message, "warn");
+        }
+        return;
+      }
+
+      if (sheetName === "Notificaciones") {
+        const rowsToSave = new Map();
+        let blockedProc = false;
+        changes.forEach(ch => {
+          if (ch.colKey === "idProceso") return;
+          const val = String(ch.newVal ?? "").trim();
+          if (ch.colKey === "proceso" && !val) { blockedProc = true; return; }
+          const rl = state.notificaciones.find(x => String(x.idProceso) === String(ch.rowKey));
+          if (!rl) return;
+          rl[ch.colKey] = val;
+          if (ch.td) ch.td.textContent = val;
+          rowsToSave.set(String(rl.idProceso), rl);
+        });
+        if (!rowsToSave.size) {
+          if (blockedProc) notify("El campo 'Proceso' en Notificaciones no puede quedar vacío.", "warn");
+          return;
+        }
+        notify(`Guardando ${rowsToSave.size} fila(s) en "Notificaciones"...`, "info");
+        try {
+          let latest = null;
+          for (const rl of rowsToSave.values()) {
+            const res = await postAppsScript({ action: "upsertNotifRule", data: rl });
+            if (!res.ok) throw new Error(res.error || "Error al guardar en Notificaciones");
+            if (Array.isArray(res.notificaciones)) latest = res.notificaciones;
+          }
+          if (latest) state.notificaciones = latest;
+          renderNotifExcelSheet();
+          renderNotificacionesModule();
+          restoreSelectionVisual();
+          notify(`Cambios guardados en la hoja "Notificaciones".`, "ok");
+        } catch (err) {
+          notify(`Error al guardar en "Notificaciones": ${err.message}`, "warn");
         }
       }
     }
@@ -4351,6 +5478,914 @@
       if (changes.length) {
         await saveCellsBatch(sel.sheetName, changes);
       }
+    });
+
+
+    // ==========================================
+    // EJECUTAR DESHACER (Ctrl+Z) Y REHACER (Ctrl+Y)
+    // ==========================================
+    async function applyHistoryEntry(entry, isUndo) {
+      if (!entry) return;
+      state._applyingHistory = true;
+      try {
+        if (entry.type === "format") {
+          const snap = isUndo ? entry.before : entry.after;
+          if (snap) state.cellFormats[entry.sheetName] = JSON.parse(JSON.stringify(snap));
+          else delete state.cellFormats[entry.sheetName];
+          renderSheetByName(entry.sheetName);
+          syncFormatToolbarFromSelection();
+          persistCellFormats(entry.sheetName);
+          notify(`${isUndo ? "↩ Deshecho" : "↪ Rehecho"}: ${entry.label || "formato"} (${entry.sheetName}).`, "info");
+        } else if (entry.type === "cells") {
+          const mapped = entry.changes.map(c => ({
+            td: null,
+            rowKey: c.rowKey,
+            colKey: c.colKey,
+            rIdx: c.rIdx,
+            cIdx: c.cIdx,
+            newVal: isUndo ? c.oldVal : c.newVal
+          }));
+          await saveCellsBatch(entry.sheetName, mapped);
+          renderSheetByName(entry.sheetName);
+          notify(`${isUndo ? "↩ Deshecho" : "↪ Rehecho"}: ${entry.label || "edición de celdas"}.`, "ok");
+        } else if (entry.type === "upsert") {
+          const recToApply = Object.assign({}, isUndo ? entry.oldRec : entry.newRec);
+          const list = entry.sheetName === "Despacho-GC" ? state.gc : state.esce;
+          const idx = list.findIndex(x => Number(x.item) === Number(entry.item));
+          const withSearch = Object.assign({}, recToApply, { _search: Object.values(recToApply).join(" ").toLowerCase() });
+          if (idx >= 0) list[idx] = withSearch;
+          renderDespachoTable(entry.sheetName);
+          populateTableFilterDropdowns(entry.sheetName);
+          if (entry.sheetName === "Despacho-ESCE") { renderCalendar(); updateNotifTabBadge(); }
+          await postAppsScript({ action: "upsertRegistro", sheetName: entry.sheetName, data: recToApply, copyToGC: false });
+          notify(`${isUndo ? "↩ Deshecho" : "↪ Rehecho"}: ${entry.label || "registro"}.`, "ok");
+        }
+      } catch (err) {
+        notify(`Error al ${isUndo ? "deshacer" : "rehacer"}: ${err.message}`, "warn");
+      } finally {
+        state._applyingHistory = false;
+        updateUndoRedoButtons();
+      }
+    }
+
+    async function performUndo() {
+      if (state.isBackupMode || !state.undoStack.length) return;
+      const entry = state.undoStack.pop();
+      state.redoStack.push(entry);
+      updateUndoRedoButtons();
+      await applyHistoryEntry(entry, true);
+    }
+
+    async function performRedo() {
+      if (state.isBackupMode || !state.redoStack.length) return;
+      const entry = state.redoStack.pop();
+      state.undoStack.push(entry);
+      updateUndoRedoButtons();
+      await applyHistoryEntry(entry, false);
+    }
+
+    document.getElementById("btnUndo").addEventListener("click", performUndo);
+    document.getElementById("btnRedo").addEventListener("click", performRedo);
+
+    document.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (isTypingInField(document.activeElement) || isAnyModalOpen()) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        performUndo();
+      } else if (k === "y" || (k === "z" && e.shiftKey)) {
+        e.preventDefault();
+        performRedo();
+      }
+    });
+
+    // ==========================================
+    // MÓDULO DE NOTIFICACIONES (Despacho-ESCE vs Notificaciones -> R1 y R2)
+    // ==========================================
+    const NOTIF_DEFAULT_TPL = {
+      subject: "Recordatorio documento PENDIENTE - {{PROCESO}} | Reg. {{REGISTRO}} ({{ESTADO_PLAZO}})",
+      body: "Estimados {{R1}} y {{R2}},\n\nSe les recuerda que el siguiente documento se encuentra en situación PENDIENTE:\n\n• Ítem: {{ITEM}}\n• Registro: {{REGISTRO}}\n• Tipo / Número: {{TIPO}} {{NUMERO}}\n• Remitente: {{REMITENTE}}\n• Proceso: {{PROCESO}}\n• Fecha de Registro: {{FECHA_REG}}\n• Fecha de Plazo Otorgada: {{FECHA_PLAZO}} ({{ESTADO_PLAZO}})\n• Observación: {{OBSERVACION}}\n\nPor favor coordinar su pronta atención.\n\nSaludos cordiales,\nDespacho Clientes Especiales - ESCE"
+    };
+
+    const NOTIF_VARS = [
+      "{{ITEM}}", "{{FECHA_REG}}", "{{REGISTRO}}", "{{TIPO}}", "{{NUMERO}}",
+      "{{REMITENTE}}", "{{PROCESO}}", "{{SITUACION}}", "{{PROCEDENCIA}}",
+      "{{OBSERVACION}}", "{{ATENDIDO_POR}}", "{{FECHA_PLAZO}}", "{{FECHA_FINAL}}",
+      "{{R1}}", "{{CORREO_R1}}", "{{R2}}", "{{CORREO_R2}}", "{{DIAS_PLAZO}}", "{{ESTADO_PLAZO}}"
+    ];
+
+    let lastFocusedNotifField = null;
+
+    function initNotifStaticUI() {
+      // Sub-pestañas
+      document.querySelectorAll(".notif-subtab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".notif-subtab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".notif-subpanel").forEach(p => p.classList.toggle("active", p.id === btn.dataset.sub));
+        });
+      });
+
+      // Selector de hora diaria (00:00 a 23:00)
+      const hourSel = document.getElementById("notifAutoHour");
+      hourSel.innerHTML = Array.from({ length: 24 }, (_, h) => {
+        const hh = String(h).padStart(2, "0") + ":00";
+        return `<option value="${h}">${hh}</option>`;
+      }).join("");
+      hourSel.value = "8";
+
+      // Rastrear último campo enfocado para insertar variables
+      const subjEl = document.getElementById("notifSubject");
+      const bodyEl = document.getElementById("notifBody");
+      lastFocusedNotifField = bodyEl;
+      subjEl.addEventListener("focus", () => { lastFocusedNotifField = subjEl; });
+      bodyEl.addEventListener("focus", () => { lastFocusedNotifField = bodyEl; });
+
+      // Chips de variables dinámicas
+      const chipsWrap = document.getElementById("notifVarChips");
+      chipsWrap.innerHTML = "";
+      NOTIF_VARS.forEach(token => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "var-chip";
+        b.textContent = token;
+        b.title = `Insertar ${token}`;
+        b.addEventListener("click", () => {
+          const target = lastFocusedNotifField || bodyEl;
+          const start = target.selectionStart ?? target.value.length;
+          const end = target.selectionEnd ?? target.value.length;
+          target.value = target.value.slice(0, start) + token + target.value.slice(end);
+          target.focus();
+          target.setSelectionRange(start + token.length, start + token.length);
+        });
+        chipsWrap.appendChild(b);
+      });
+    }
+    initNotifStaticUI();
+
+    function loadNotifConfigIntoUI() {
+      const c = state.notifConfig;
+      document.getElementById("notifSubject").value = c.subject || NOTIF_DEFAULT_TPL.subject;
+      document.getElementById("notifBody").value = c.body || NOTIF_DEFAULT_TPL.body;
+      document.getElementById("notifSendR1").checked = c.sendToR1 !== false;
+      document.getElementById("notifSendR2").checked = c.sendToR2 !== false;
+      document.getElementById("notifR2Mode").value = c.r2Mode === "cc" ? "cc" : "to";
+      document.getElementById("notifIncludeCompound").checked = c.includeCompound === true;
+      document.getElementById("notifSkipSameDay").checked = c.skipSameDay !== false;
+      document.getElementById("notifAutoOnSave").checked = c.autoSendOnSave === true;
+      document.getElementById("notifExtraCc").value = c.extraCc || "";
+
+      const h = (state.notifTrigger && state.notifTrigger.enabled)
+        ? state.notifTrigger.hour
+        : (c.autoHour !== undefined ? c.autoHour : 8);
+      document.getElementById("notifAutoHour").value = String(h);
+      renderTriggerStatusUI();
+    }
+
+    function readNotifConfigFromUI() {
+      return {
+        subject: document.getElementById("notifSubject").value.trim() || NOTIF_DEFAULT_TPL.subject,
+        body: document.getElementById("notifBody").value,
+        sendToR1: document.getElementById("notifSendR1").checked,
+        sendToR2: document.getElementById("notifSendR2").checked,
+        r2Mode: document.getElementById("notifR2Mode").value === "cc" ? "cc" : "to",
+        includeCompound: document.getElementById("notifIncludeCompound").checked,
+        skipSameDay: document.getElementById("notifSkipSameDay").checked,
+        autoSendOnSave: document.getElementById("notifAutoOnSave").checked,
+        extraCc: document.getElementById("notifExtraCc").value.trim(),
+        autoHour: parseInt(document.getElementById("notifAutoHour").value, 10) || 8
+      };
+    }
+
+    function renderTriggerStatusUI() {
+      const pill = document.getElementById("triggerStatusPill");
+      if (!pill) return;
+      const tr = state.notifTrigger || { enabled: false, hour: 8 };
+      if (tr.enabled) {
+        const hh = String(tr.hour).padStart(2, "0") + ":00";
+        pill.className = "trigger-status-pill on";
+        pill.textContent = `🟢 Alerta diaria ACTIVA (todos los días ~${hh})`;
+      } else {
+        pill.className = "trigger-status-pill";
+        pill.textContent = "⚪ Alerta diaria desactivada";
+      }
+    }
+
+    function matchProcesoClient(despProc, ruleProc, includeCompound) {
+      const dp = String(despProc || "").trim().toUpperCase();
+      const rp = String(ruleProc || "").trim().toUpperCase();
+      if (!dp || !rp) return false;
+      if (dp === rp) return true;
+      if (includeCompound) {
+        return dp.split(/[-/,;\s]+/).map(s => s.trim()).filter(Boolean).includes(rp);
+      }
+      return false;
+    }
+
+    function calcPlazoInfoClient(dateStr) {
+      const dp = parseDateParts(dateStr);
+      if (!dp) return { diff: null, dias: "", estado: "Fecha sin formato", cls: "proximo" };
+      const target = new Date(dp.year, dp.month - 1, dp.day);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+      if (diff < 0) return { diff, dias: String(diff), estado: `VENCIDO hace ${Math.abs(diff)} día(s)`, cls: "vencido" };
+      if (diff === 0) return { diff: 0, dias: "0", estado: "VENCE HOY", cls: "hoy" };
+      return { diff, dias: String(diff), estado: `Vence en ${diff} día(s)`, cls: "proximo" };
+    }
+
+    function renderNotifTemplate(tpl, rec, rule) {
+      const plazo = calcPlazoInfoClient(rec.fInicio);
+      const map = {
+        "{{ITEM}}": rec.item ?? "",
+        "{{FECHA_REG}}": rec.fRegistro ?? "",
+        "{{REGISTRO}}": rec.registro ?? "",
+        "{{TIPO}}": rec.tipo ?? "",
+        "{{NUMERO}}": rec.numero ?? "",
+        "{{REMITENTE}}": rec.remitente ?? "",
+        "{{PROCESO}}": rec.proceso ?? "",
+        "{{SITUACION}}": rec.situacion ?? "",
+        "{{PROCEDENCIA}}": rec.procedencia ?? "",
+        "{{OBSERVACION}}": rec.observacion ?? "",
+        "{{ATENDIDO_POR}}": rec.atendidoPor ?? "",
+        "{{FECHA_PLAZO}}": rec.fInicio ?? "",
+        "{{FECHA_FINAL}}": rec.fFin ?? "",
+        "{{R1}}": rule.r1 ?? "",
+        "{{CORREO_R1}}": rule.correoR1 ?? "",
+        "{{R2}}": rule.r2 ?? "",
+        "{{CORREO_R2}}": rule.correoR2 ?? "",
+        "{{DIAS_PLAZO}}": plazo.dias,
+        "{{ESTADO_PLAZO}}": plazo.estado
+      };
+      let out = String(tpl || "");
+      Object.keys(map).forEach(k => { out = out.split(k).join(String(map[k])); });
+      return out;
+    }
+
+    function buildRecipientsForRule(rule, cfg) {
+      const toArr = [];
+      const ccArr = [];
+      if (cfg.sendToR1 !== false && rule.correoR1) toArr.push(rule.correoR1.trim());
+      if (cfg.sendToR2 !== false && rule.correoR2) {
+        if (cfg.r2Mode === "cc") ccArr.push(rule.correoR2.trim());
+        else toArr.push(rule.correoR2.trim());
+      }
+      if (cfg.extraCc) ccArr.push(cfg.extraCc.trim());
+      return {
+        to: Array.from(new Set(toArr.filter(Boolean))).join(", "),
+        cc: Array.from(new Set(ccArr.filter(Boolean))).join(", ")
+      };
+    }
+
+    function getPendingNotifications() {
+      const cfg = state.notifConfig;
+      const rules = state.notificaciones || [];
+      if (!rules.length) return [];
+      const matches = [];
+      state.esce.forEach(rec => {
+        const sit = String(rec.situacion || "").trim().toUpperCase();
+        const fPlazo = String(rec.fInicio || "").trim();
+        if (sit !== "PENDIENTE" || !fPlazo) return;
+        const matchedRules = rules.filter(rl => matchProcesoClient(rec.proceso, rl.proceso, cfg.includeCompound === true));
+        matchedRules.forEach(rule => {
+          const plazo = calcPlazoInfoClient(rec.fInicio);
+          matches.push({ key: `${rec.item}__${rule.idProceso}`, rec, rule, plazo });
+        });
+      });
+      matches.sort((a, b) => {
+        const da = a.plazo.diff === null ? 99999 : a.plazo.diff;
+        const db = b.plazo.diff === null ? 99999 : b.plazo.diff;
+        return da - db;
+      });
+      return matches;
+    }
+
+    function updateNotifTabBadge() {
+      const badge = document.getElementById("tabNotifBadge");
+      if (!badge) return;
+      const count = getPendingNotifications().length;
+      badge.textContent = String(count);
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+
+    let currentPendingMatches = [];
+
+    function renderNotifPendientesTable() {
+      const all = getPendingNotifications();
+      const venc = all.filter(x => x.plazo.cls === "vencido").length;
+      const hoy = all.filter(x => x.plazo.cls === "hoy").length;
+      const prox = all.filter(x => x.plazo.cls === "proximo").length;
+
+      document.getElementById("kpiNotifTotal").textContent = `Pendientes: ${all.length}`;
+      document.getElementById("kpiNotifVenc").textContent = `Vencidos: ${venc}`;
+      document.getElementById("kpiNotifHoy").textContent = `Hoy: ${hoy}`;
+      document.getElementById("kpiNotifProx").textContent = `Próximos: ${prox}`;
+      updateNotifTabBadge();
+
+      // Poblar filtro de procesos
+      const selP = document.getElementById("fNotifProceso");
+      const prevP = selP.value;
+      const procs = Array.from(new Set(all.map(x => String(x.rec.proceso || "").trim().toUpperCase()).filter(Boolean))).sort();
+      selP.innerHTML = `<option value="">Proceso: Todos</option>` + procs.map(p => `<option value="${p}">${p}</option>`).join("");
+      selP.value = prevP;
+
+      const q = document.getElementById("searchNotifPend").value.trim().toLowerCase();
+      const fProc = selP.value;
+      const fEst = document.getElementById("fNotifEstado").value;
+
+      currentPendingMatches = all.filter(x => {
+        if (fProc && String(x.rec.proceso || "").trim().toUpperCase() !== fProc) return false;
+        if (fEst && x.plazo.cls !== fEst) return false;
+        if (q) {
+          const hay = `${x.rec.item} ${x.rec.registro} ${x.rec.tipo} ${x.rec.numero} ${x.rec.remitente} ${x.rec.proceso} ${x.rule.r1} ${x.rule.correoR1} ${x.rule.r2} ${x.rule.correoR2}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tbodyNotifPend");
+      tbody.innerHTML = "";
+      document.getElementById("chkNotifAll").checked = false;
+
+      if (!currentPendingMatches.length) {
+        const msg = !state.notificaciones.length
+          ? `No hay procesos configurados en la hoja "Notificaciones". Agrégalos en la sub-pestaña "👥 Directorio Notificaciones (R1/R2)" o en tu Google Sheets (y publica Code_Despacho_ESCE-v12.js).`
+          : `No hay documentos PENDIENTES con Fecha de Plazo otorgada que coincidan con la hoja "Notificaciones".`;
+        tbody.innerHTML = `<tr><td colspan="13" style="padding:18px; text-align:center; color:#64748b;">${msg}</td></tr>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      currentPendingMatches.forEach((m, idx) => {
+        const tr = document.createElement("tr");
+        const lastSent = state.notifLastSent[String(m.rec.item)] || "--";
+        tr.innerHTML = `
+          <td style="text-align:center;"><input type="checkbox" class="js-notif-chk" data-idx="${idx}" /></td>
+          <td style="font-weight:700; text-align:center;">${m.rec.item}</td>
+          <td style="font-weight:600;">${m.rec.registro || ""}</td>
+          <td>${[m.rec.tipo, m.rec.numero].filter(Boolean).join(" ")}</td>
+          <td>${m.rec.remitente || ""}</td>
+          <td><strong>${m.rec.proceso || ""}</strong></td>
+          <td><span class="plazo-badge hoy">${m.rec.situacion}</span></td>
+          <td style="font-weight:700;">${m.rec.fInicio || ""}</td>
+          <td><span class="plazo-badge ${m.plazo.cls}">${m.plazo.estado}</span></td>
+          <td><div style="font-weight:600;">${m.rule.r1 || "-"}</div><div style="font-size:0.71rem; color:#475569;">${m.rule.correoR1 || ""}</div></td>
+          <td><div style="font-weight:600;">${m.rule.r2 || "-"}</div><div style="font-size:0.71rem; color:#475569;">${m.rule.correoR2 || ""}</div></td>
+          <td style="font-size:0.72rem; color:#475569;">${lastSent}</td>
+          <td style="text-align:center;"><button type="button" class="btn btn-blue btn-mini js-notif-preview" data-idx="${idx}">👁 Editar / Enviar</button></td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+
+      tbody.querySelectorAll(".js-notif-preview").forEach(btn => {
+        btn.addEventListener("click", () => openNotifPreviewModal(currentPendingMatches[Number(btn.dataset.idx)]));
+      });
+    }
+
+    function renderNotifRulesTable() {
+      const tbody = document.getElementById("tbodyNotifRules");
+      tbody.innerHTML = "";
+      if (!state.notificaciones.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="padding:14px; text-align:center; color:#64748b;">No hay reglas registradas en la hoja "Notificaciones".</td></tr>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      state.notificaciones.forEach(rl => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td data-col-key="idProceso" style="font-weight:700; text-align:center;">${rl.idProceso}</td>
+          <td data-col-key="proceso"><strong>${rl.proceso}</strong></td>
+          <td data-col-key="r1">${rl.r1}</td>
+          <td data-col-key="correoR1">${rl.correoR1}</td>
+          <td data-col-key="r2">${rl.r2}</td>
+          <td data-col-key="correoR2">${rl.correoR2}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn btn-warn-edit btn-mini js-nr-edit" title="Editar">✏️</button>
+            <button type="button" class="btn btn-danger btn-mini js-nr-del" title="Eliminar">🗑️</button>
+          </td>
+        `;
+        NOTIF_COLS.forEach((ck, ci) => {
+          const cf = computeCellStyle("Notificaciones", String(rl.idProceso), ck);
+          if (cf && tr.children[ci]) applyInlineFormatToTd(tr.children[ci], cf);
+        });
+        tr.querySelector(".js-nr-edit").addEventListener("click", () => {
+          document.getElementById("nrId").value = rl.idProceso;
+          document.getElementById("nrProceso").value = rl.proceso;
+          document.getElementById("nrR1").value = rl.r1;
+          document.getElementById("nrCorreoR1").value = rl.correoR1;
+          document.getElementById("nrR2").value = rl.r2;
+          document.getElementById("nrCorreoR2").value = rl.correoR2;
+          document.getElementById("nrProceso").focus();
+        });
+        tr.querySelector(".js-nr-del").addEventListener("click", async () => {
+          if (!confirm(`¿Eliminar la regla ${rl.idProceso} (${rl.proceso}) de la hoja Notificaciones?`)) return;
+          showLoading("Eliminando regla...", `${rl.idProceso} — ${rl.proceso}`);
+          try {
+            const res = await postAppsScript({ action: "deleteNotifRule", idProceso: rl.idProceso });
+            if (!res.ok) throw new Error(res.error || "Error al eliminar");
+            state.notificaciones = res.notificaciones || [];
+            renderNotificacionesModule();
+            notify(`Regla ${rl.idProceso} eliminada de "Notificaciones".`, "ok");
+          } catch (err) {
+            notify("Error al eliminar regla: " + err.message, "warn");
+          } finally {
+            hideLoading();
+          }
+        });
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function renderNotifHistoryTable() {
+      const tbody = document.getElementById("tbodyNotifHist");
+      tbody.innerHTML = "";
+      if (!state.notifHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="padding:14px; text-align:center; color:#64748b;">Todavía no se han enviado notificaciones.</td></tr>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      state.notifHistory.forEach(h => {
+        const tr = document.createElement("tr");
+        const estCls = h.estado === "ENVIADO" ? "proximo" : "vencido";
+        tr.innerHTML = `
+          <td style="font-size:0.73rem;">${h.fecha}</td>
+          <td style="text-align:center; font-weight:700;">${h.item}</td>
+          <td>${h.registro}</td>
+          <td><strong>${h.proceso}</strong></td>
+          <td style="font-size:0.73rem;">${h.to}</td>
+          <td style="font-size:0.73rem;">${h.cc}</td>
+          <td style="font-size:0.75rem;">${h.subject}</td>
+          <td style="font-size:0.72rem;">${h.tipo}</td>
+          <td><span class="plazo-badge ${estCls}">${h.estado}</span></td>
+          <td style="font-size:0.72rem; color:#475569;">${h.detalle}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function renderNotificacionesModule() {
+      renderNotifPendientesTable();
+      renderNotifRulesTable();
+      renderNotifHistoryTable();
+      if (state.activePanelId === "sheet-notif-excel" || state.renderedTabs["sheet-notif-excel"]) {
+        renderNotifExcelSheet();
+      }
+      renderTriggerStatusUI();
+      updateBottomRecordCounter();
+    }
+
+    // Modal Vista previa y edición manual individual
+    const notifPreviewModalEl = document.getElementById("notifPreviewModal");
+    function openNotifPreviewModal(match) {
+      if (!match) return;
+      state.notifConfig = readNotifConfigFromUI();
+      const recips = buildRecipientsForRule(match.rule, state.notifConfig);
+      document.getElementById("npModalTitle").textContent = `✉️ Notificar Ítem #${match.rec.item} — ${match.rec.proceso} (Reg. ${match.rec.registro || "-"})`;
+      document.getElementById("npItem").value = match.rec.item;
+      document.getElementById("npRegistro").value = match.rec.registro || "";
+      document.getElementById("npProceso").value = match.rec.proceso || "";
+      document.getElementById("npTo").value = recips.to;
+      document.getElementById("npCc").value = recips.cc;
+      document.getElementById("npSubject").value = renderNotifTemplate(state.notifConfig.subject, match.rec, match.rule);
+      document.getElementById("npBody").value = renderNotifTemplate(state.notifConfig.body, match.rec, match.rule);
+      notifPreviewModalEl.classList.add("open");
+    }
+    document.getElementById("btnCloseNotifPreview").addEventListener("click", () => notifPreviewModalEl.classList.remove("open"));
+    document.getElementById("btnCancelNotifPreview").addEventListener("click", () => notifPreviewModalEl.classList.remove("open"));
+
+    async function executeSendNotifications(payloadItems, skipSameDay) {
+      if (!payloadItems.length) return notify("No hay correos válidos para enviar.", "warn");
+      showLoading("Enviando notificaciones...", `Procesando ${payloadItems.length} correo(s) vía Gmail / MailApp`);
+      try {
+        const res = await postAppsScript({ action: "sendNotifications", items: payloadItems, skipSameDay });
+        if (!res.ok) throw new Error(res.error || "Error enviando correos");
+        if (Array.isArray(res.notifHistory)) state.notifHistory = res.notifHistory;
+        if (res.notifLastSent) state.notifLastSent = res.notifLastSent;
+        if (res.remainingQuota !== undefined) {
+          document.getElementById("notifQuotaInfo").textContent = `Cuota diaria restante de correo (Google MailApp): ${res.remainingQuota} envíos.`;
+        }
+        renderNotificacionesModule();
+        notify(`📨 Envío completado: ${res.sentCount || 0} enviado(s), ${res.skippedCount || 0} omitido(s) (ya enviados hoy), ${res.errorCount || 0} error(es).`, res.errorCount ? "warn" : "ok");
+      } catch (err) {
+        notify("Error al enviar notificaciones: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    document.getElementById("notifPreviewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
+      const payload = [{
+        item: document.getElementById("npItem").value,
+        registro: document.getElementById("npRegistro").value,
+        proceso: document.getElementById("npProceso").value,
+        to: document.getElementById("npTo").value.trim(),
+        cc: document.getElementById("npCc").value.trim(),
+        subject: document.getElementById("npSubject").value.trim(),
+        body: document.getElementById("npBody").value,
+        tipoEnvio: "MANUAL"
+      }];
+      notifPreviewModalEl.classList.remove("open");
+      await executeSendNotifications(payload, false);
+    });
+
+    function buildBatchPayloadFromMatches(list) {
+      state.notifConfig = readNotifConfigFromUI();
+      const cfg = state.notifConfig;
+      return list.map(m => {
+        const recips = buildRecipientsForRule(m.rule, cfg);
+        return {
+          item: m.rec.item,
+          registro: m.rec.registro || "",
+          proceso: m.rec.proceso || "",
+          to: recips.to,
+          cc: recips.cc,
+          subject: renderNotifTemplate(cfg.subject, m.rec, m.rule),
+          body: renderNotifTemplate(cfg.body, m.rec, m.rule),
+          tipoEnvio: "MANUAL_LOTE"
+        };
+      });
+    }
+
+    document.getElementById("chkNotifAll").addEventListener("change", (e) => {
+      document.querySelectorAll(".js-notif-chk").forEach(c => { c.checked = e.target.checked; });
+    });
+    document.getElementById("searchNotifPend").addEventListener("input", debounce(renderNotifPendientesTable, 150));
+    document.getElementById("fNotifProceso").addEventListener("change", renderNotifPendientesTable);
+    document.getElementById("fNotifEstado").addEventListener("change", renderNotifPendientesTable);
+
+    document.getElementById("btnSendSelectedNotif").addEventListener("click", async () => {
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
+      const idxs = Array.from(document.querySelectorAll(".js-notif-chk:checked")).map(c => Number(c.dataset.idx));
+      if (!idxs.length) return notify("Marca al menos un registro pendiente para enviar notificación.", "warn");
+      const chosen = idxs.map(i => currentPendingMatches[i]).filter(Boolean);
+      if (!confirm(`¿Enviar notificación por correo a ${chosen.length} registro(s) seleccionado(s)?`)) return;
+      await executeSendNotifications(buildBatchPayloadFromMatches(chosen), state.notifConfig.skipSameDay !== false);
+    });
+
+    document.getElementById("btnSendAllNotif").addEventListener("click", async () => {
+      if (state.isBackupMode) return notify("Modo consulta de Backup: no se envían correos.", "warn");
+      if (!currentPendingMatches.length) return notify("No hay registros pendientes en la vista actual.", "warn");
+      if (!confirm(`¿Enviar notificación por correo a los ${currentPendingMatches.length} registro(s) pendientes visibles?`)) return;
+      await executeSendNotifications(buildBatchPayloadFromMatches(currentPendingMatches), state.notifConfig.skipSameDay !== false);
+    });
+
+    async function reloadNotificacionesFromServer() {
+      showLoading("Actualizando notificaciones...", "Consultando hojas Notificaciones e historial en Google Sheets");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?action=getNotificaciones");
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Error al recargar notificaciones");
+        state.notificaciones = Array.isArray(data.notificaciones) ? data.notificaciones : [];
+        state.notifHistory = Array.isArray(data.notifHistory) ? data.notifHistory : [];
+        state.notifLastSent = data.notifLastSent || {};
+        if (data.notifTrigger) state.notifTrigger = data.notifTrigger;
+        renderNotificacionesModule();
+        notify(`Notificaciones actualizadas (${state.notificaciones.length} reglas, ${getPendingNotifications().length} pendientes).`, "ok");
+      } catch (err) {
+        notify("Error al recargar notificaciones: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+    document.getElementById("btnReloadNotif").addEventListener("click", reloadNotificacionesFromServer);
+    document.getElementById("btnReloadNotifHist").addEventListener("click", reloadNotificacionesFromServer);
+
+    document.getElementById("btnSaveNotifCfg").addEventListener("click", async () => {
+      state.notifConfig = readNotifConfigFromUI();
+      showLoading("Guardando configuración...", "Actualizando notif_config en hoja configuracion");
+      try {
+        const res = await postAppsScript({ action: "saveConfig", key: "notif_config", value: state.notifConfig, hoja: "Notificaciones" });
+        if (!res.ok) throw new Error(res.error || "Error al guardar");
+        renderNotifPendientesTable();
+        notify("Plantilla y opciones de notificaciones guardadas en Google Sheets.", "ok");
+      } catch (err) {
+        notify("Error al guardar configuración de notificaciones: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("btnResetNotifTpl").addEventListener("click", () => {
+      document.getElementById("notifSubject").value = NOTIF_DEFAULT_TPL.subject;
+      document.getElementById("notifBody").value = NOTIF_DEFAULT_TPL.body;
+      notify("Plantilla restaurada (presiona Guardar Plantilla y Opciones para confirmarla en Drive).", "info");
+    });
+
+    document.getElementById("notifIncludeCompound").addEventListener("change", () => {
+      state.notifConfig.includeCompound = document.getElementById("notifIncludeCompound").checked;
+      renderNotifPendientesTable();
+    });
+
+    document.getElementById("btnEnableTrigger").addEventListener("click", async () => {
+      const hour = parseInt(document.getElementById("notifAutoHour").value, 10) || 8;
+      state.notifConfig = readNotifConfigFromUI();
+      showLoading("Configurando alerta diaria...", `Programando envío automático todos los días a las ${String(hour).padStart(2, "0")}:00`);
+      try {
+        await postAppsScript({ action: "saveConfig", key: "notif_config", value: state.notifConfig, hoja: "Notificaciones" });
+        const res = await postAppsScript({ action: "setNotifTrigger", enabled: true, hour });
+        if (!res.ok) throw new Error(res.error || "Error activando alerta automática");
+        state.notifTrigger = res.trigger || { enabled: true, hour };
+        renderTriggerStatusUI();
+        notify(`⏰ Alerta automática diaria activada (~${String(hour).padStart(2, "0")}:00).`, "ok");
+      } catch (err) {
+        notify("Error al activar alerta automática: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("btnDisableTrigger").addEventListener("click", async () => {
+      showLoading("Desactivando alerta diaria...", "Eliminando disparador en Google Apps Script");
+      try {
+        const res = await postAppsScript({ action: "setNotifTrigger", enabled: false, hour: 8 });
+        if (!res.ok) throw new Error(res.error || "Error desactivando alerta");
+        state.notifTrigger = res.trigger || { enabled: false, hour: 8 };
+        renderTriggerStatusUI();
+        notify("⏹ Alerta automática diaria desactivada.", "info");
+      } catch (err) {
+        notify("Error al desactivar alerta: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("notifRuleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        idProceso: document.getElementById("nrId").value.trim(),
+        proceso: document.getElementById("nrProceso").value.trim(),
+        r1: document.getElementById("nrR1").value.trim(),
+        correoR1: document.getElementById("nrCorreoR1").value.trim(),
+        r2: document.getElementById("nrR2").value.trim(),
+        correoR2: document.getElementById("nrCorreoR2").value.trim()
+      };
+      if (!data.proceso) return notify("Ingresa el nombre del Proceso.", "warn");
+      showLoading("Guardando en hoja Notificaciones...", data.proceso);
+      try {
+        const res = await postAppsScript({ action: "upsertNotifRule", data });
+        if (!res.ok) throw new Error(res.error || "Error guardando regla");
+        state.notificaciones = res.notificaciones || [];
+        document.getElementById("notifRuleForm").reset();
+        renderNotificacionesModule();
+        notify(`Regla para "${data.proceso}" guardada en la hoja Notificaciones.`, "ok");
+      } catch (err) {
+        notify("Error al guardar regla: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    });
+
+    document.getElementById("btnClearNotifRule").addEventListener("click", () => {
+      document.getElementById("notifRuleForm").reset();
+    });
+
+    async function maybeAutoNotifyRecord(rec) {
+      const sit = String(rec.situacion || "").trim().toUpperCase();
+      const fPlazo = String(rec.fInicio || "").trim();
+      if (sit !== "PENDIENTE" || !fPlazo) return;
+      const cfg = state.notifConfig;
+      const matched = (state.notificaciones || []).filter(rl => matchProcesoClient(rec.proceso, rl.proceso, cfg.includeCompound === true));
+      if (!matched.length) return;
+      const payload = matched.map(rule => {
+        const recips = buildRecipientsForRule(rule, cfg);
+        return {
+          item: rec.item,
+          registro: rec.registro || "",
+          proceso: rec.proceso || "",
+          to: recips.to,
+          cc: recips.cc,
+          subject: renderNotifTemplate(cfg.subject, rec, rule),
+          body: renderNotifTemplate(cfg.body, rec, rule),
+          tipoEnvio: "AL_GUARDAR"
+        };
+      }).filter(x => x.to);
+      if (payload.length) {
+        try {
+          const res = await postAppsScript({ action: "sendNotifications", items: payload, skipSameDay: cfg.skipSameDay !== false });
+          if (res.ok && res.sentCount > 0) {
+            if (Array.isArray(res.notifHistory)) state.notifHistory = res.notifHistory;
+            if (res.notifLastSent) state.notifLastSent = res.notifLastSent;
+            notify(`Registro #${rec.item} guardado y notificación enviada automáticamente (${res.sentCount}).`, "ok");
+          }
+        } catch (_) {}
+      }
+    }
+
+
+    // ==========================================
+    // HOJA EXCEL EDITABLE: NOTIFICACIONES (idProceso, Proceso, R1, correoR1, R2, correoR2)
+    // ==========================================
+    function renderNotifExcelSheet() {
+      const tbody = document.getElementById("tbodyNotifExcel");
+      if (!tbody) return;
+      const q = (document.getElementById("filterNotifExcel").value || "").trim().toLowerCase();
+      const rows = (state.notificaciones || []).filter(rl => {
+        if (!q) return true;
+        return NOTIF_COLS.map(k => String(rl[k] || "")).join(" ").toLowerCase().includes(q);
+      });
+
+      const frag = document.createDocumentFragment();
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = NOTIF_COLS.length;
+        td.style.cssText = "padding:16px; text-align:center; color:#64748b;";
+        td.textContent = (state.notificaciones || []).length
+          ? `Sin coincidencias para "${q}".`
+          : `No hay filas en la hoja "Notificaciones". Usa el formulario superior para agregar la primera fila (o recarga tras publicar Code_Despacho_ESCE-v12.js).`;
+        tr.appendChild(td);
+        frag.appendChild(tr);
+      } else {
+        rows.forEach((rl, visIdx) => {
+          const tr = document.createElement("tr");
+          const rowKey = String(rl.idProceso);
+          tr.dataset.rowKey = rowKey;
+          tr.dataset.visPos = visIdx + 1;
+
+          NOTIF_COLS.forEach((colKey, cIdx) => {
+            const td = document.createElement("td");
+            td.dataset.colKey = colKey;
+            const txt = String(rl[colKey] ?? "");
+            td.textContent = txt;
+            if (cIdx === 0) {
+              td.style.fontWeight = "700";
+              td.style.textAlign = "center";
+              td.title = "Identificador único de proceso (automático)";
+            } else {
+              td.title = "Doble clic para editar";
+            }
+            const hasText = txt.trim() !== "";
+            const nextKey = NOTIF_COLS[cIdx + 1];
+            const nextEmpty = nextKey ? String(rl[nextKey] ?? "").trim() === "" : false;
+            if (hasText) {
+              td.classList.add("cell-has-text");
+              if (nextEmpty) td.classList.add("can-overflow");
+            } else {
+              td.classList.add("cell-empty");
+            }
+            const fmt = computeCellStyle("Notificaciones", rowKey, colKey);
+            if (fmt) applyInlineFormatToTd(td, fmt, "tableNotifExcel", cIdx);
+            tr.appendChild(td);
+          });
+          frag.appendChild(tr);
+        });
+      }
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+      if (state.activePanelId === "sheet-notif-excel") updateBottomRecordCounter();
+    }
+
+    async function deleteNotifRowById(idProceso) {
+      if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+      const rl = state.notificaciones.find(x => String(x.idProceso) === String(idProceso));
+      if (!rl) return notify("Selecciona primero una fila de Notificaciones para eliminar.", "warn");
+      if (!confirm(`¿Eliminar la fila ${rl.idProceso} (${rl.proceso}) de la hoja Notificaciones?`)) return;
+      showLoading("Eliminando fila...", `Notificaciones — ${rl.idProceso} (${rl.proceso})`);
+      try {
+        const res = await postAppsScript({ action: "deleteNotifRule", idProceso: rl.idProceso });
+        if (!res.ok) throw new Error(res.error || "Error al eliminar");
+        state.notificaciones = res.notificaciones || [];
+        state.selectedCell = null;
+        state.selectedRange = null;
+        renderNotifExcelSheet();
+        renderNotificacionesModule();
+        notify(`Fila ${rl.idProceso} eliminada de la hoja "Notificaciones".`, "ok");
+      } catch (err) {
+        notify("Error al eliminar en Notificaciones: " + err.message, "warn");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    (function bindNotifExcelEvents() {
+      const tbody = document.getElementById("tbodyNotifExcel");
+      if (!tbody) return;
+
+      // 1 clic: seleccionar celda / rango / pegar Copiar formato
+      tbody.addEventListener("click", (e) => {
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td) || td.classList.contains("editing-cell")) return;
+        const tr = td.parentElement;
+        if (!tr.dataset.rowKey || !td.dataset.colKey) return;
+        const cIdx = Array.from(tr.children).indexOf(td);
+        selectCellForFormat(td, "Notificaciones", tr.dataset.rowKey, td.dataset.colKey, Number(tr.dataset.visPos), e, cIdx);
+      });
+
+      // Doble clic: edición inline en vivo
+      tbody.addEventListener("dblclick", (e) => {
+        const td = e.target.closest("td");
+        if (!td || !tbody.contains(td) || td.classList.contains("editing-cell")) return;
+        if (state.isBackupMode) return notify("Estás en modo consulta de Backup (solo lectura).", "warn");
+        const tr = td.parentElement;
+        const rowKey = tr.dataset.rowKey;
+        const colKey = td.dataset.colKey;
+        if (!rowKey || !colKey) return;
+        if (colKey === "idProceso") {
+          return notify("La columna 'idProceso' es el identificador automático de la fila.", "info");
+        }
+        const rl = state.notificaciones.find(x => String(x.idProceso) === String(rowKey));
+        if (!rl) return;
+
+        const oldVal = String(rl[colKey] ?? "");
+        const cIdx = Array.from(tr.children).indexOf(td);
+        td.classList.add("editing-cell");
+        td.textContent = "";
+
+        const input = document.createElement("input");
+        input.type = (colKey === "correoR1" || colKey === "correoR2") ? "email" : "text";
+        input.className = "anexo-inline-input";
+        input.value = oldVal;
+        const estWidth = Math.min(Math.max(oldVal.length * 9 + 45, td.offsetWidth, 230), 520);
+        input.style.width = estWidth + "px";
+        td.appendChild(input);
+        input.focus();
+        input.setSelectionRange(oldVal.length, oldVal.length);
+
+        let finalized = false;
+        const finishEdit = async (saveChanges) => {
+          if (finalized) return;
+          finalized = true;
+          const newVal = saveChanges ? input.value.trim() : oldVal;
+          td.classList.remove("editing-cell");
+
+          if (saveChanges && colKey === "proceso" && !newVal) {
+            td.textContent = oldVal;
+            renderNotifExcelSheet();
+            restoreSelectionVisual();
+            return notify("El campo 'Proceso' es obligatorio y no puede quedar vacío.", "warn");
+          }
+
+          if (!saveChanges || newVal === oldVal) {
+            renderNotifExcelSheet();
+            restoreSelectionVisual();
+            return;
+          }
+
+          await saveCellsBatch("Notificaciones", [{ td, rowKey, colKey, rIdx: -1, cIdx, newVal }]);
+        };
+
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); finishEdit(true); }
+          else if (ev.key === "Escape") { ev.preventDefault(); finishEdit(false); }
+        });
+        input.addEventListener("blur", () => finishEdit(true));
+      });
+
+      document.getElementById("filterNotifExcel").addEventListener("input", debounce(renderNotifExcelSheet, 160));
+      document.getElementById("btnReloadNotifExcel").addEventListener("click", reloadNotificacionesFromServer);
+      document.getElementById("btnGoNotifCenter").addEventListener("click", () => switchTab("sheet-notificaciones"));
+      const btnGoExcel = document.getElementById("btnGoNotifExcel");
+      if (btnGoExcel) btnGoExcel.addEventListener("click", () => switchTab("sheet-notif-excel"));
+
+      document.getElementById("btnDelNotifExcelRow").addEventListener("click", async () => {
+        if (!state.selectedCell || state.selectedCell.sheetName !== "Notificaciones") {
+          return notify("Primero haz clic en una celda de la fila que deseas eliminar.", "warn");
+        }
+        await deleteNotifRowById(state.selectedCell.rowKey);
+      });
+
+      document.getElementById("notifExcelAddForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.isBackupMode) return notify("Modo consulta de Backup (solo lectura).", "warn");
+        const data = {
+          idProceso: document.getElementById("neId").value.trim(),
+          proceso: document.getElementById("neProceso").value.trim(),
+          r1: document.getElementById("neR1").value.trim(),
+          correoR1: document.getElementById("neCorreoR1").value.trim(),
+          r2: document.getElementById("neR2").value.trim(),
+          correoR2: document.getElementById("neCorreoR2").value.trim()
+        };
+        if (!data.proceso) return notify("El campo Proceso es obligatorio.", "warn");
+        showLoading("Agregando fila a Notificaciones...", data.proceso);
+        try {
+          const res = await postAppsScript({ action: "upsertNotifRule", data });
+          if (!res.ok) throw new Error(res.error || "Error al guardar");
+          state.notificaciones = res.notificaciones || [];
+          document.getElementById("notifExcelAddForm").reset();
+          renderNotifExcelSheet();
+          renderNotificacionesModule();
+          notify(`Fila "${data.proceso}" guardada en la hoja "Notificaciones".`, "ok");
+        } catch (err) {
+          notify("Error al agregar fila en Notificaciones: " + err.message, "warn");
+        } finally {
+          hideLoading();
+        }
+      });
+    })();
+
+    // Atajos rápidos de formato: Ctrl+B (Negrita), Ctrl+I (Cursiva), Ctrl+U (Subrayado)
+    document.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      if (isTypingInField(document.activeElement) || isAnyModalOpen()) return;
+      const k = e.key.toLowerCase();
+      if (k === "b") { e.preventDefault(); document.getElementById("btnFmtBold").click(); }
+      else if (k === "i") { e.preventDefault(); document.getElementById("btnFmtItalic").click(); }
+      else if (k === "u") { e.preventDefault(); document.getElementById("btnFmtUnderline").click(); }
     });
 
     initApp();
